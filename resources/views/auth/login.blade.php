@@ -535,8 +535,8 @@
                         </button>
                     </form>
 
-                    <!-- Demo Accounts -->
-                    {{-- <div class="demo-divider fade-in" style="animation-delay: 120ms;">
+                    <!-- Quick Login by Role -->
+                    <div class="demo-divider fade-in" style="animation-delay: 120ms;">
                         <span>Akun Demo</span>
                     </div>
 
@@ -560,8 +560,8 @@
                     </div>
 
                     <p class="demo-hint fade-in" style="animation-delay: 200ms;">
-                        Klik salah satu untuk mengisi kredensial demo.
-                    </p> --}}
+                        Klik role untuk mengisi email dan password secara otomatis.
+                    </p>
 
                 </div>
 
