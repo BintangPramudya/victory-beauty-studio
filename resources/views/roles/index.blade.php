@@ -27,7 +27,7 @@
         <div class="card bg-base-100 border border-base-200 shadow-sm">
             <div class="card-body p-0">
                 <div class="overflow-x-auto">
-                    <table id="roles-table" class="table table-zebra w-full">
+                    <table id="roles-table" class="table table-zebra w-full table-mobile-card">
                         <thead class="bg-base-200 text-base-content/70">
                             <tr>
                                 <th>Nama Role</th>
@@ -41,20 +41,20 @@
                         <tbody>
                             @foreach ($roles as $role)
                                 <tr>
-                                    <td>
+                                    <td data-label="Nama">
                                         <div class="font-bold text-base-content">{{ $role->name }}</div>
                                     </td>
-                                    <td>
+                                    <td data-label="Slug">
                                         <code class="text-xs bg-base-200 px-2 py-1 rounded">{{ $role->slug }}</code>
                                     </td>
-                                    <td class="text-sm text-base-content/70">{{ $role->description ?? '-' }}</td>
-                                    <td>
+                                    <td data-label="Deskripsi" class="text-sm text-base-content/70">{{ $role->description ?? '-' }}</td>
+                                    <td data-label="Permissions">
                                         <div class="badge badge-primary badge-outline">{{ $role->permissions_count }}</div>
                                     </td>
-                                    <td>
+                                    <td data-label="Pengguna">
                                         <div class="badge badge-info badge-outline">{{ $role->users_count }}</div>
                                     </td>
-                                    <td class="text-right space-x-1">
+                                    <td data-label="Aksi" class="text-right space-x-1">
                                         <a href="{{ route('roles.edit', $role->id) }}"
                                             class="btn btn-info btn-sm btn-square" title="Edit">
                                             <i class="fa-solid fa-pen-to-square"></i>

@@ -23,7 +23,7 @@
             <div class="card-body p-0">
                 <!-- Table View -->
                 <div class="overflow-x-auto">
-                    <table id="customers-table" class="table table-zebra w-full">
+                    <table id="customers-table" class="table table-zebra w-full table-mobile-card">
                         <thead class="bg-base-200 text-base-content/70">
                             <tr>
                                 <th>Nama Pelanggan</th>
@@ -37,7 +37,7 @@
                             @foreach ($customers as $cust)
                                 <tr>
                                     <!-- Name -->
-                                    <td>
+                                    <td data-label="Nama">
                                         <div class="flex items-center gap-3">
                                             <div class="avatar placeholder">
                                                 <div
@@ -51,13 +51,13 @@
                                         </div>
                                     </td>
                                     <!-- No HP -->
-                                    <td class="font-mono text-sm">{{ $cust->phone ?? '-' }}</td>
+                                    <td data-label="No. HP" class="font-mono text-sm">{{ $cust->phone ?? '-' }}</td>
                                     <!-- Tanggal Lahir -->
-                                    <td class="text-sm">{{ $cust->tanggal_lahir ? \Carbon\Carbon::parse($cust->tanggal_lahir)->format('d/m/Y') : '-' }}</td>
+                                    <td data-label="Tgl Lahir" class="text-sm">{{ $cust->tanggal_lahir ? \Carbon\Carbon::parse($cust->tanggal_lahir)->format('d/m/Y') : '-' }}</td>
                                     <!-- No Registrasi -->
-                                    <td class="font-mono text-sm">{{ $cust->no_registrasi ?? '-' }}</td>
+                                    <td data-label="No. Reg" class="font-mono text-sm">{{ $cust->no_registrasi ?? '-' }}</td>
                                     <!-- Actions -->
-                                    <td class="text-right space-x-1">
+                                    <td data-label="Aksi" class="text-right space-x-1">
                                         <button type="button" @click="openEditModal({{ Js::from($cust) }})"
                                             class="btn btn-info btn-sm btn-square" title="Edit">
                                             <i class="fa-solid fa-pen-to-square"></i>

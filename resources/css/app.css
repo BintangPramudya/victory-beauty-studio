@@ -134,3 +134,93 @@
     background-color: var(--color-base-100);
 }
 
+/* Keep every sidebar item in one vertical column. */
+.drawer-side .menu {
+    flex-flow: column nowrap !important;
+}
+
+/* Mobile card view for tables */
+@media (max-width: 768px) {
+    /* Remove main padding on mobile */
+    main.flex-1 {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    /* Only target cards inside main content, not sidebar/dropdowns */
+    main.flex-1 > .card,
+    main.flex-1 > .space-y-6 > .card,
+    main.flex-1 > div > .card {
+        border-radius: 0 !important;
+        border-left: none !important;
+        border-right: none !important;
+    }
+
+    main.flex-1 > .card > .card-body,
+    main.flex-1 > .space-y-6 > .card > .card-body,
+    main.flex-1 > div > .card > .card-body {
+        padding-left: 1rem !important;
+        padding-right: 1rem !important;
+    }
+
+    /* Fix sidebar overlay - fully cover content */
+    .drawer-side > .drawer-overlay {
+        position: fixed !important;
+        inset: 0 !important;
+        width: 100vw !important;
+        height: 100vh !important;
+        z-index: 0 !important;
+    }
+
+    /* Keep the sidebar panel above its clickable backdrop. */
+    .drawer-side > :not(.drawer-overlay) {
+        position: relative;
+        z-index: 1;
+    }
+
+    /* Hide any open dropdowns when sidebar is open */
+    .drawer-toggle:checked ~ .drawer-content .dropdown-content {
+        display: none !important;
+    }
+
+    .table-mobile-card thead {
+        display: none;
+    }
+    .table-mobile-card tbody tr {
+        display: block;
+        margin-bottom: 0.75rem;
+        border: 1px solid oklch(var(--b2));
+        border-radius: 0;
+        padding: 0.75rem 1rem;
+        background-color: oklch(var(--b1));
+    }
+    .table-mobile-card tbody td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.375rem 0;
+        border: none;
+        text-align: right;
+        gap: 0.5rem;
+    }
+    .table-mobile-card tbody td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        text-align: left;
+        color: oklch(var(--bc) / 0.5);
+        font-size: 0.7rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        flex-shrink: 0;
+        min-width: 0;
+    }
+    .table-mobile-card tbody td:last-child {
+        justify-content: flex-end;
+        border-top: 1px solid oklch(var(--b2));
+        padding-top: 0.5rem;
+        margin-top: 0.25rem;
+    }
+    .table-mobile-card tbody td:last-child::before {
+        display: none;
+    }
+}

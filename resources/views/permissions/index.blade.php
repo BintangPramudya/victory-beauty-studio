@@ -27,7 +27,7 @@
                         {{ ucfirst($group) }}
                     </h3>
                     <div class="overflow-x-auto">
-                        <table class="table table-zebra w-full">
+                        <table class="table table-zebra w-full table-mobile-card">
                             <thead class="bg-base-200 text-base-content/70">
                                 <tr>
                                     <th>Nama Permission</th>
@@ -39,12 +39,12 @@
                             <tbody>
                                 @foreach ($groupPermissions as $perm)
                                     <tr>
-                                        <td class="font-bold">{{ $perm->name }}</td>
-                                        <td>
+                                        <td data-label="Nama" class="font-bold">{{ $perm->name }}</td>
+                                        <td data-label="Slug">
                                             <code class="text-xs bg-base-200 px-2 py-1 rounded">{{ $perm->slug }}</code>
                                         </td>
-                                        <td class="text-sm text-base-content/70">{{ $perm->description ?? '-' }}</td>
-                                        <td>
+                                        <td data-label="Deskripsi" class="text-sm text-base-content/70">{{ $perm->description ?? '-' }}</td>
+                                        <td data-label="Role">
                                             <div class="badge badge-primary badge-outline">{{ $perm->roles_count }}</div>
                                         </td>
                                     </tr>

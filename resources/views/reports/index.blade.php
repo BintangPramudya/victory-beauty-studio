@@ -199,7 +199,7 @@
 
         <!-- Table View -->
         <div class="overflow-x-auto">
-            <table id="sales-reports-table" class="table table-zebra table-sm w-full">
+            <table id="sales-reports-table" class="table table-zebra table-sm w-full table-mobile-card">
                 <thead>
                     <tr>
                         <th>No. Invoice</th>
@@ -217,13 +217,13 @@
                 <tbody>
                     @forelse($transactions as $trans)
                         <tr>
-                            <td class="font-mono font-bold text-sm">
+                            <td data-label="Invoice" class="font-mono font-bold text-sm">
                                 {{ $trans->invoice_number }}
                             </td>
-                            <td class="text-base-content/60 font-mono text-xs">
+                            <td data-label="Tanggal" class="text-base-content/60 font-mono text-xs">
                                 {{ $trans->created_at->translatedFormat('d M Y, H:i') }}
                             </td>
-                            <td>
+                            <td data-label="Terapis">
                                 @php
                                     $therapistNames = $trans->items->flatMap(fn($item) => $item->therapists->pluck('name'))->filter()->unique()->values();
                                 @endphp
@@ -235,7 +235,7 @@
                                     <span class="text-base-content/40 text-xs">-</span>
                                 @endif
                             </td>
-                            <td>
+                            <td data-label="Pelanggan">
                                 @if($trans->customer)
                                     <span class="font-bold">{{ $trans->customer->name }}</span>
                                     <span class="text-[9px] text-primary block">+{{ $trans->points_earned }} Poin Loyalty</span>
@@ -243,7 +243,7 @@
                                     <span class="text-base-content/50 italic">Walk-in Customer</span>
                                 @endif
                             </td>
-                            <td>
+                            <td data-label="Metode Bayar">
                                 <span class="badge badge-sm font-bold uppercase tracking-wider 
                                     {{ $trans->payment_method === 'Cash' ? 'badge-ghost' : 
                                        ($trans->payment_method === 'QRIS' ? 'badge-primary badge-outline' : 
@@ -251,19 +251,19 @@
                                     {{ $trans->payment_method }}
                                 </span>
                             </td>
-                            <td class="text-base-content/60 font-bold">
+                            <td data-label="Diskon" class="text-base-content/60 font-bold">
                                 Rp {{ number_format($trans->discount, 0, ',', '.') }}
                             </td>
-                            <td class="text-base-content/60 font-bold">
+                            <td data-label="Pajak" class="text-base-content/60 font-bold">
                                 Rp {{ number_format($trans->tax, 0, ',', '.') }}
                             </td>
-                            <td class="text-violet-600 font-extrabold text-sm text-right">
+                            <td data-label="Komisi" class="text-violet-600 font-extrabold text-sm text-right">
                                 Rp {{ number_format($commissionData['byTransaction'][$trans->id] ?? 0, 0, ',', '.') }}
                             </td>
-                            <td class="text-primary font-extrabold text-sm text-right">
+                            <td data-label="Total" class="text-primary font-extrabold text-sm text-right">
                                 Rp {{ number_format($trans->total, 0, ',', '.') }}
                             </td>
-                            <td class="text-center">
+                            <td data-label="Aksi" class="text-center">
                                 <a href="{{ route('pos.receipt', $trans->id) }}" target="_blank" class="btn btn-xs btn-outline btn-primary">
                                     <i class="fa-solid fa-eye"></i> Detail
                                 </a>

@@ -20,7 +20,7 @@
         <div class="card bg-base-100 border border-base-200 shadow-sm">
             <div class="card-body p-0">
                 <div class="overflow-x-auto">
-                    <table id="therapists-table" class="table table-zebra w-full">
+                    <table id="therapists-table" class="table table-zebra w-full table-mobile-card">
                         <thead class="bg-base-200 text-base-content/70">
                             <tr>
                                 <th>Nama</th>
@@ -33,7 +33,7 @@
                         <tbody>
                             @forelse($therapists as $therapist)
                                 <tr>
-                                    <td>
+                                    <td data-label="Nama">
                                         <div class="flex items-center gap-3">
                                             <div class="avatar placeholder">
                                                 <div class="bg-secondary/10 text-secondary rounded-full w-10 h-10 border border-secondary/20 font-bold flex items-center justify-center">
@@ -45,17 +45,16 @@
                                             </div>
                                         </div>
                                     </td>
-                                    <td class="font-mono text-sm">{{ $therapist->phone ?? '-' }}</td>
-                                    <td class="text-sm text-base-content/60 max-w-[200px] truncate">{{ $therapist->address ?? '-' }}</td>
-                                    <td>
+                                    <td data-label="Telepon" class="font-mono text-sm">{{ $therapist->phone ?? '-' }}</td>
+                                    <td data-label="Alamat" class="text-sm text-base-content/60 max-w-[200px] truncate">{{ $therapist->address ?? '-' }}</td>
+                                    <td data-label="Status">
                                         @if ($therapist->status == 'aktif')
                                             <span class="badge badge-success">Aktif</span>
                                         @else
                                             <span class="badge badge-error">Nonaktif</span>
                                         @endif
                                     </td>
-                                    <td class="text-right space-x-1">
-                                        <button type="button" data-therapist="{{ json_encode($therapist) }}"
+                                    <td data-label="Aksi" class="text-right space-x-1">="{{ json_encode($therapist) }}"
                                             onclick="window.openTherapistEditModal(JSON.parse(this.getAttribute('data-therapist')))"
                                             class="btn btn-info btn-sm btn-square" title="Edit">
                                             <i class="fa-solid fa-pen-to-square"></i>

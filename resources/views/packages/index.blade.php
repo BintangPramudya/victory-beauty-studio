@@ -22,7 +22,7 @@
     <div class="card bg-base-100 border border-base-200 shadow-sm">
         <div class="card-body p-0">
             <div class="overflow-x-auto">
-                <table id="packages-table" class="table table-zebra w-full">
+                <table id="packages-table" class="table table-zebra w-full table-mobile-card">
                     <thead class="bg-base-200 text-base-content/70">
                         <tr>
                             <th class="w-28">Kode</th>
@@ -36,10 +36,10 @@
                     <tbody>
                         @forelse($packages as $package)
                             <tr>
-                                <td>
+                                <td data-label="Kode">
                                     <span class="badge badge-ghost font-mono font-bold text-xs">{{ $package->kode_paket }}</span>
                                 </td>
-                                <td>
+                                <td data-label="Nama Paket">
                                     <div class="flex items-center gap-3">
                                         <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
                                             <i class="fa-solid fa-boxes-packing text-sm text-primary"></i>
@@ -52,10 +52,10 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Harga">
                                     <span class="font-extrabold text-success text-sm">Rp {{ number_format($package->harga_paket, 0, ',', '.') }}</span>
                                 </td>
-                                <td>
+                                <td data-label="Produk Default">
                                     <div class="flex flex-wrap gap-1 max-w-[250px]">
                                         @forelse($package->packageProducts as $pp)
                                             @if($pp->product)
@@ -68,7 +68,7 @@
                                         @endforelse
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Status">
                                     @if($package->status == 'aktif')
                                         <span class="badge badge-success badge-sm gap-1">
                                             <i class="fa-solid fa-circle text-[6px]"></i> Aktif
@@ -79,7 +79,7 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td class="text-right space-x-1">
+                                <td data-label="Aksi" class="text-right space-x-1">
                                     <a href="{{ route('packages.edit', $package->id) }}" class="btn btn-info btn-sm btn-square" title="Edit">
                                         <i class="fa-solid fa-pen-to-square"></i>
                                     </a>

@@ -124,7 +124,7 @@
                     </h3>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="table w-full">
+                    <table class="table w-full table-mobile-card">
                         <thead class="bg-base-200 text-base-content/70">
                             <tr>
                                 <th>Produk</th>
@@ -142,20 +142,19 @@
                                     $remaining = $item->quantity - $item->received_quantity;
                                 @endphp
                                 <tr>
-                                    <td class="font-bold">{{ $item->product->name ?? '-' }}</td>
-                                    <td class="font-mono text-xs">{{ $item->product->sku ?? '-' }}</td>
-                                    <td class="text-right font-semibold">{{ $item->quantity }}</td>
-                                    <td class="text-right">Rp {{ number_format($item->unit_price, 0, ',', '.') }}</td>
-                                    <td class="text-right font-bold">Rp {{ number_format($item->subtotal, 0, ',', '.') }}
+                                    <td data-label="Produk" class="font-bold">{{ $item->product->name ?? '-' }}</td>
+                                    <td data-label="SKU" class="font-mono text-xs">{{ $item->product->sku ?? '-' }}</td>
+                                    <td data-label="Qty PO" class="text-right font-semibold">{{ $item->quantity }}</td>
+                                    <td data-label="Harga" class="text-right">Rp {{ number_format($item->unit_price, 0, ',', '.') }}</td>
+                                    <td data-label="Subtotal" class="text-right font-bold">Rp {{ number_format($item->subtotal, 0, ',', '.') }}
                                     </td>
-                                    <td class="text-right">
+                                    <td data-label="Diterima" class="text-right">
                                         <span
                                             class="badge badge-success badge-outline font-bold">{{ $item->received_quantity }}</span>
                                     </td>
-                                    <td class="text-right">
+                                    <td data-label="Sisa" class="text-right">
                                         @if ($remaining > 0)
-                                            <span
-                                                class="badge badge-warning badge-outline font-bold">{{ $remaining }}</span>
+                                            <span class="badge badge-warning badge-outline font-bold">{{ $remaining }}</span>
                                         @else
                                             <span class="badge badge-ghost font-bold">0</span>
                                         @endif

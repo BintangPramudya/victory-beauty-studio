@@ -135,7 +135,7 @@
                 <div class="badge badge-secondary badge-outline badge-sm uppercase font-bold">5 Terlaris</div>
             </div>
             <div class="overflow-x-auto">
-                <table class="table table-zebra w-full">
+                <table class="table table-zebra w-full table-mobile-card">
                     <thead class="bg-base-200 text-base-content/70">
                         <tr>
                             <th>Layanan Treatment</th>
@@ -146,9 +146,9 @@
                     <tbody>
                         @forelse($topTreatments as $tt)
                             <tr>
-                                <td class="font-bold text-base-content">{{ $tt->name }}</td>
-                                <td class="font-semibold">{{ $tt->total_qty }} pcs</td>
-                                <td class="text-primary font-bold">Rp {{ number_format($tt->total_rev, 0, ',', '.') }}</td>
+                                <td data-label="Layanan" class="font-bold text-base-content">{{ $tt->name }}</td>
+                                <td data-label="QTY" class="font-semibold">{{ $tt->total_qty }} pcs</td>
+                                <td data-label="Omset" class="text-primary font-bold">Rp {{ number_format($tt->total_rev, 0, ',', '.') }}</td>
                             </tr>
                         @empty
                             <tr>
@@ -173,7 +173,7 @@
                     <div class="badge badge-primary badge-outline badge-sm uppercase font-bold">Top 5 Item</div>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="table table-zebra w-full">
+                    <table class="table table-zebra w-full table-mobile-card">
                         <thead class="bg-base-200 text-base-content/70">
                             <tr>
                                 <th>Produk</th>
@@ -184,12 +184,12 @@
                         <tbody>
                             @forelse($bestSellers as $seller)
                                 <tr>
-                                    <td>
+                                    <td data-label="Produk">
                                         <div class="font-bold text-base-content">{{ $seller->name }}</div>
                                         <div class="text-[10px] opacity-60 font-mono">SKU: {{ $seller->sku }}</div>
                                     </td>
-                                    <td class="font-semibold">{{ $seller->total_qty }} pcs</td>
-                                    <td class="text-primary font-bold">Rp {{ number_format($seller->total_rev, 0, ',', '.') }}</td>
+                                    <td data-label="QTY" class="font-semibold">{{ $seller->total_qty }} pcs</td>
+                                    <td data-label="Omset" class="text-primary font-bold">Rp {{ number_format($seller->total_rev, 0, ',', '.') }}</td>
                                 </tr>
                             @empty
                                 <tr>
@@ -212,7 +212,7 @@
                     <a href="{{ route('reports.index') }}" class="link link-hover text-xs text-base-content/60 uppercase font-bold tracking-wider">Semua Transaksi</a>
                 </div>
                 <div class="overflow-x-auto">
-                    <table class="table table-zebra w-full">
+                    <table class="table table-zebra w-full table-mobile-card">
                         <thead class="bg-base-200 text-base-content/70">
                             <tr>
                                 <th>No Invoice</th>
@@ -223,15 +223,15 @@
                         <tbody>
                             @forelse($recentTransactions as $trans)
                                 <tr>
-                                    <td>
+                                    <td data-label="Invoice">
                                         <div class="font-mono font-bold text-base-content">{{ $trans->invoice_number }}</div>
                                         <div class="text-[10px] opacity-60">{{ $trans->created_at->format('d/m/Y H:i') }}</div>
                                     </td>
-                                    <td>
+                                    <td data-label="Kasir / Pelanggan">
                                         <div class="font-medium">By: {{ $trans->user->name }}</div>
                                         <div class="text-[10px] opacity-60">Member: {{ $trans->customer ? $trans->customer->name : 'Walk-in' }}</div>
                                     </td>
-                                    <td class="text-primary font-bold">Rp {{ number_format($trans->total, 0, ',', '.') }}</td>
+                                    <td data-label="Total" class="text-primary font-bold">Rp {{ number_format($trans->total, 0, ',', '.') }}</td>
                                 </tr>
                             @empty
                                 <tr>

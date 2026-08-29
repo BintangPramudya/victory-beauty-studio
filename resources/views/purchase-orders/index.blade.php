@@ -55,7 +55,7 @@
             </div>
 
             <div class="overflow-x-auto">
-                <table id="po-table" class="table table-zebra w-full">
+                <table id="po-table" class="table table-zebra w-full table-mobile-card">
                     <thead class="bg-base-200 text-base-content/70">
                         <tr>
                             <th>No. PO</th>
@@ -71,12 +71,12 @@
                     <tbody>
                         @forelse($orders as $o)
                             <tr>
-                                <td class="font-mono font-bold text-sm">{{ $o->po_number }}</td>
-                                <td class="text-xs text-base-content/70 font-mono">{{ $o->order_date->format('d/m/Y') }}</td>
-                                <td class="font-semibold">{{ $o->supplier->name ?? '-' }}</td>
-                                <td class="text-center">{{ $o->items->count() }} item</td>
-                                <td class="font-extrabold">Rp {{ number_format($o->total, 0, ',', '.') }}</td>
-                                <td>
+                                <td data-label="No. PO" class="font-mono font-bold text-sm">{{ $o->po_number }}</td>
+                                <td data-label="Tanggal" class="text-xs text-base-content/70 font-mono">{{ $o->order_date->format('d/m/Y') }}</td>
+                                <td data-label="Supplier" class="font-semibold">{{ $o->supplier->name ?? '-' }}</td>
+                                <td data-label="Item" class="text-center">{{ $o->items->count() }} item</td>
+                                <td data-label="Total" class="font-extrabold">Rp {{ number_format($o->total, 0, ',', '.') }}</td>
+                                <td data-label="Status">
                                     @php
                                         $statusClass = match($o->status) {
                                             'draft' => 'badge-ghost',
@@ -91,8 +91,8 @@
                                         {{ $o->status }}
                                     </div>
                                 </td>
-                                <td class="text-sm text-base-content/70">{{ $o->creator->name ?? '-' }}</td>
-                                <td class="text-right">
+                                <td data-label="Dibuat Oleh" class="text-sm text-base-content/70">{{ $o->creator->name ?? '-' }}</td>
+                                <td data-label="Aksi" class="text-right">
                                     @if($o->status === 'draft')
                                         <a href="{{ route('purchase-orders.edit', $o->id) }}" class="btn btn-info btn-xs btn-square" title="Edit">
                                             <i class="fa-solid fa-pen-to-square text-[10px]"></i>

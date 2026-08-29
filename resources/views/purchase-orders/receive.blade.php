@@ -46,7 +46,7 @@
                 </div>
 
                 <div class="overflow-x-auto">
-                    <table class="table w-full">
+                    <table class="table w-full table-mobile-card">
                         <thead class="bg-base-200 text-base-content/70">
                             <tr>
                                 <th>Produk</th>
@@ -63,18 +63,18 @@
                                     $remaining = $item->quantity - $item->received_quantity;
                                 @endphp
                                 <tr class="{{ $remaining <= 0 ? 'opacity-50' : '' }}">
-                                    <td class="font-bold">{{ $item->product->name ?? '-' }}</td>
-                                    <td class="font-mono text-xs">{{ $item->product->sku ?? '-' }}</td>
-                                    <td class="text-right font-semibold">{{ $item->quantity }}</td>
-                                    <td class="text-right">
+                                    <td data-label="Produk" class="font-bold">{{ $item->product->name ?? '-' }}</td>
+                                    <td data-label="SKU" class="font-mono text-xs">{{ $item->product->sku ?? '-' }}</td>
+                                    <td data-label="Qty PO" class="text-right font-semibold">{{ $item->quantity }}</td>
+                                    <td data-label="Diterima" class="text-right">
                                         <span class="badge badge-success badge-outline font-bold">{{ $item->received_quantity }}</span>
                                     </td>
-                                    <td class="text-right">
+                                    <td data-label="Sisa" class="text-right">
                                         <span class="badge badge-{{ $remaining > 0 ? 'warning' : 'ghost' }} badge-outline font-bold">
                                             {{ $remaining > 0 ? $remaining : 0 }}
                                         </span>
                                     </td>
-                                    <td class="text-right">
+                                    <td data-label="Diterima Sekarang" class="text-right">
                                         @if($remaining > 0)
                                             <input type="number" name="items[{{ $item->id }}][receive_qty]"
                                                 min="0" max="{{ $remaining }}"

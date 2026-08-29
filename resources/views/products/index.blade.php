@@ -38,7 +38,7 @@
 
                 <!-- Table View -->
                 <div class="overflow-x-auto">
-                    <table id="products-table" class="table table-zebra w-full">
+                    <table id="products-table" class="table table-zebra w-full table-mobile-card">
                         <thead class="bg-base-200 text-base-content/70">
                             <tr>
                                 <th>Produk</th>
@@ -55,7 +55,7 @@
                             @foreach ($products as $prod)
                                 <tr class="{{ $prod->type !== 'treatment' && $prod->stock <= 5 ? 'bg-warning/10 hover:bg-warning/20' : '' }}">
                                     <!-- Product Name -->
-                                    <td>
+                                    <td data-label="Produk">
                                         <div class="flex items-center gap-3">
                                             <div class="avatar placeholder">
                                                 <div class="bg-base-200 text-base-content/50 rounded-lg w-12 h-12 border border-base-300 flex items-center justify-center">
@@ -76,7 +76,7 @@
                                         </div>
                                     </td>
                                     <!-- Type -->
-                                    <td>
+                                    <td data-label="Tipe">
                                         @if($prod->type === 'treatment')
                                             <div class="badge badge-secondary badge-outline font-bold text-xs">
                                                 <i class="fa-solid fa-spa mr-1"></i> Treatment
@@ -88,22 +88,22 @@
                                         @endif
                                     </td>
                                     <!-- SKU / Barcode -->
-                                    <td>
+                                    <td data-label="SKU / Barcode">
                                         <div class="badge badge-ghost badge-sm font-mono font-bold">{{ $prod->sku }}</div>
                                         <div class="text-[10px] text-base-content/50 block mt-1 font-mono">
                                             BC: {{ $prod->barcode ?? '-' }}
                                         </div>
                                     </td>
                                     <!-- Category -->
-                                    <td>
+                                    <td data-label="Kategori">
                                         <span class="text-base-content/70 font-semibold">{{ $prod->category->name ?? '-' }}</span>
                                     </td>
                                     <!-- Purchase Price -->
-                                    <td class="text-base-content/70 font-semibold">Rp {{ number_format($prod->purchase_price, 0, ',', '.') }}</td>
+                                    <td data-label="Harga Beli" class="text-base-content/70 font-semibold">Rp {{ number_format($prod->purchase_price, 0, ',', '.') }}</td>
                                     <!-- Price -->
-                                    <td class="text-success font-extrabold">Rp {{ number_format($prod->price, 0, ',', '.') }}</td>
+                                    <td data-label="Harga Jual" class="text-success font-extrabold">Rp {{ number_format($prod->price, 0, ',', '.') }}</td>
                                     <!-- Stock -->
-                                    <td>
+                                    <td data-label="Stok">
                                         @if($prod->type === 'treatment')
                                             <span class="text-base-content/50 text-sm">-</span>
                                         @else
@@ -113,7 +113,7 @@
                                         @endif
                                     </td>
                                     <!-- Actions -->
-                                    <td class="text-right space-x-1">
+                                    <td data-label="Aksi" class="text-right space-x-1">
                                         <button type="button" @click="openEditModal({{ Js::from($prod) }})"
                                             class="btn btn-info btn-sm btn-square" title="Edit">
                                             <i class="fa-solid fa-pen-to-square"></i>

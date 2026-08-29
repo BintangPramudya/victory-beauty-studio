@@ -24,7 +24,7 @@
             <div class="card-body p-0">
                 <!-- Table View -->
                 <div class="overflow-x-auto">
-                    <table id="users-table" class="table table-zebra w-full">
+                    <table id="users-table" class="table table-zebra w-full table-mobile-card">
                         <thead class="bg-base-200 text-base-content/70">
                             <tr>
                                 <th>Nama Staf</th>
@@ -38,7 +38,7 @@
                             @foreach ($users as $usr)
                                 <tr>
                                     <!-- Name -->
-                                    <td>
+                                    <td data-label="Nama">
                                         <div class="flex items-center gap-3">
                                             <div class="avatar placeholder">
                                                 <div class="bg-neutral text-neutral-content rounded-full w-10 h-10 flex items-center justify-center">
@@ -56,17 +56,17 @@
                                         </div>
                                     </td>
                                     <!-- Email -->
-                                    <td class="font-mono text-sm text-base-content/70">{{ $usr->email }}</td>
+                                    <td data-label="Email" class="font-mono text-sm text-base-content/70">{{ $usr->email }}</td>
                                     <!-- Phone -->
-                                    <td class="font-bold text-base-content/80">{{ $usr->phone ?? '-' }}</td>
+                                    <td data-label="Telepon" class="font-bold text-base-content/80">{{ $usr->phone ?? '-' }}</td>
                                     <!-- Role Badge -->
-                                    <td>
+                                    <td data-label="Role">
                                         <div class="badge font-bold text-xs {{ $usr->displayRole() === 'Admin' ? 'badge-success badge-outline' : ($usr->displayRole() === 'Manager' ? 'badge-warning badge-outline' : 'badge-info badge-outline') }}">
                                             {{ $usr->displayRole() }}
                                         </div>
                                     </td>
                                     <!-- Actions -->
-                                    <td class="text-right space-x-1">
+                                    <td data-label="Aksi" class="text-right space-x-1">
                                         <button type="button" @click="openEditModal({{ Js::from($usr) }})"
                                             class="btn btn-info btn-sm btn-square" title="Edit">
                                             <i class="fa-solid fa-pen-to-square"></i>

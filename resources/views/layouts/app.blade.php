@@ -260,14 +260,14 @@
         <div class="drawer-side z-40">
             <label for="sidebar-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
 
-            <div class="w-72 min-h-full bg-base-100 text-base-content border-r border-base-200 flex flex-col">
+            <div class="w-72 h-dvh max-h-dvh bg-base-100 text-base-content border-r border-base-200 flex flex-col">
 
                 <!-- Brand Header -->
                 @php
                     $sidebarLogo = \App\Models\Setting::get('clinic_logo', '');
                     $sidebarClinicName = \App\Models\Setting::get('clinic_name', 'KLINIK KECANTIKAN');
                 @endphp
-                <div class="flex items-center h-16 px-6 bg-primary/10 border-b border-base-200">
+                <div class="flex-none flex items-center h-16 px-6 bg-primary/10 border-b border-base-200">
                     @if($sidebarLogo)
                         <img src="{{ asset($sidebarLogo) }}" alt="Logo"
                             class="w-8 h-8 rounded-lg object-cover shadow-lg shadow-primary/30 mr-3">
@@ -283,7 +283,7 @@
                 </div>
 
                 <!-- Menu Items -->
-                <ul class="menu p-4 w-full flex-1 gap-1">
+                <ul class="menu min-h-0 overflow-y-auto p-4 w-full flex-1 gap-1">
 
                     <li>
                         <a href="{{ route('dashboard') }}"
@@ -474,7 +474,7 @@
                 </ul>
 
                 <!-- Footer Sidebar -->
-                <div class="p-4 border-t border-base-200">
+                <div class="flex-none p-4 border-t border-base-200">
                     <form action="{{ route('logout') }}" method="POST" class="logout-form">
                         @csrf
                         <button type="submit" class="btn btn-error btn-outline w-full gap-2">

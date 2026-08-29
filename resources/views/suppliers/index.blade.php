@@ -20,7 +20,7 @@
     <div class="card bg-base-100 border border-base-200 shadow-sm">
         <div class="card-body p-0">
             <div class="overflow-x-auto">
-                <table id="suppliers-table" class="table table-zebra w-full">
+                <table id="suppliers-table" class="table table-zebra w-full table-mobile-card">
                     <thead class="bg-base-200 text-base-content/70">
                         <tr>
                             <th>Nama Supplier</th>
@@ -35,17 +35,17 @@
                     <tbody>
                         @forelse($suppliers as $s)
                             <tr>
-                                <td class="font-bold">{{ $s->name }}</td>
-                                <td class="text-base-content/70">{{ $s->contact_person ?? '-' }}</td>
-                                <td class="font-mono text-sm">{{ $s->phone ?? '-' }}</td>
-                                <td class="text-sm">{{ $s->email ?? '-' }}</td>
-                                <td class="text-base-content/70 text-sm max-w-[200px] truncate">{{ $s->address ?? '-' }}</td>
-                                <td>
+                                <td data-label="Nama" class="font-bold">{{ $s->name }}</td>
+                                <td data-label="Kontak" class="text-base-content/70">{{ $s->contact_person ?? '-' }}</td>
+                                <td data-label="Telepon" class="font-mono text-sm">{{ $s->phone ?? '-' }}</td>
+                                <td data-label="Email" class="text-sm">{{ $s->email ?? '-' }}</td>
+                                <td data-label="Alamat" class="text-base-content/70 text-sm max-w-[200px] truncate">{{ $s->address ?? '-' }}</td>
+                                <td data-label="Status">
                                     <div class="badge font-bold text-xs {{ $s->status === 'aktif' ? 'badge-success badge-outline' : 'badge-error badge-outline' }}">
                                         {{ $s->status }}
                                     </div>
                                 </td>
-                                <td class="text-right space-x-1">
+                                <td data-label="Aksi" class="text-right space-x-1">
                                     <button type="button" @click="openEditModal({{ Js::from($s) }})"
                                         class="btn btn-info btn-sm btn-square" title="Edit">
                                         <i class="fa-solid fa-pen-to-square"></i>

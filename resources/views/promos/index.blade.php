@@ -43,7 +43,7 @@
         <div class="card bg-base-100 border border-base-200 shadow-sm">
             <div class="card-body p-0">
                 <div class="overflow-x-auto">
-                    <table id="promos-table" class="table table-zebra w-full">
+                    <table id="promos-table" class="table table-zebra w-full table-mobile-card">
                         <thead class="bg-base-200 text-base-content/70">
                             <tr>
                                 <th>Nama Promo</th>
@@ -58,14 +58,14 @@
                         <tbody>
                             @forelse($promos as $promo)
                                 <tr>
-                                    <td>
+                                    <td data-label="Nama Promo">
                                         <div class="font-bold">{{ $promo->nama_promo }}</div>
                                         <div class="text-xs text-base-content/60">{{ $promo->deskripsi }}</div>
                                         @if ($promo->kode_promo)
                                             <div class="badge badge-outline font-mono text-[10px] mt-1">{{ $promo->kode_promo }}</div>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td data-label="Tipe">
                                         @php
                                             $tipeLabels = [
                                                 'minimal_pembelian' => ['Minimal Pembelian', 'badge-info'],
@@ -82,7 +82,7 @@
                                             <div class="text-[10px] text-base-content/50 mt-1">Target: {{ $promo->targetPackage->nama_paket }}</div>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td data-label="Diskon">
                                         <div class="font-bold text-success">
                                             @if ($promo->tipe_diskon == 'persentase')
                                                 {{ (int) $promo->nilai_diskon }}%
@@ -100,7 +100,7 @@
                                             <div class="text-xs text-base-content/60">Limit: {{ $promo->terpakai }}/{{ $promo->batas_penggunaan }}</div>
                                         @endif
                                     </td>
-                                    <td class="text-sm">
+                                    <td data-label="Periode" class="text-sm">
                                         @php
                                             $endDate = \Carbon\Carbon::parse($promo->tanggal_selesai);
                                             $isExpired = $endDate->isPast();
@@ -108,21 +108,20 @@
                                         <span class="{{ $isExpired ? 'line-through text-base-content/40' : '' }}">
                                             {{ \Carbon\Carbon::parse($promo->tanggal_mulai)->format('d/m/Y') }} -<br>
                                             {{ $endDate->format('d/m/Y') }}
-                                        </span>
                                         @if ($isExpired)
                                             <span class="badge badge-error badge-sm mt-1 gap-1">
                                                 <i class="fa-solid fa-clock text-[8px]"></i> Kadaluarsa
                                             </span>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td data-label="Stackable">
                                         @if ($promo->stackable)
                                             <span class="badge badge-success badge-sm">Ya</span>
                                         @else
                                             <span class="badge badge-ghost badge-sm">Tidak</span>
                                         @endif
                                     </td>
-                                    <td>
+                                    <td data-label="Status">
                                         @php
                                             $endDate = \Carbon\Carbon::parse($promo->tanggal_selesai);
                                             $isExpired = $endDate->isPast();
@@ -137,7 +136,7 @@
                                             <span class="badge badge-error">Nonaktif</span>
                                         @endif
                                     </td>
-                                    <td class="text-right space-x-1">
+                                    <td data-label="Aksi" class="text-right space-x-1">
                                         <button type="button" data-promo="{{ json_encode($promo) }}"
                                             onclick="window.openPromoEditModal(JSON.parse(this.getAttribute('data-promo')))"
                                             class="btn btn-info btn-sm btn-square" title="Edit">

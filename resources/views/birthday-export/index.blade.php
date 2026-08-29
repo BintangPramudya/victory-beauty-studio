@@ -72,7 +72,7 @@
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="table table-zebra table-sm">
+                        <table class="table table-zebra table-sm table-mobile-card">
                             <thead>
                                 <tr>
                                     <th>No</th>
@@ -92,11 +92,11 @@
                                 </template>
                                 <template x-for="(item, index) in previewData" :key="index">
                                     <tr>
-                                        <td x-text="index + 1"></td>
-                                        <td x-text="item.name"></td>
-                                        <td x-text="item.no_registrasi" class="font-mono"></td>
-                                        <td x-text="item.phone"></td>
-                                        <td x-text="item.tanggal_lahir"></td>
+                                        <td data-label="No" x-text="index + 1"></td>
+                                        <td data-label="Nama" x-text="item.name"></td>
+                                        <td data-label="No. Reg" x-text="item.no_registrasi" class="font-mono"></td>
+                                        <td data-label="No. HP" x-text="item.phone"></td>
+                                        <td data-label="Tgl Lahir" x-text="item.tanggal_lahir"></td>
                                     </tr>
                                 </template>
                             </tbody>

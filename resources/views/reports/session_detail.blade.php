@@ -121,7 +121,7 @@
         </div>
 
         <div class="overflow-x-auto">
-            <table id="session-transactions-table" class="table table-zebra table-sm w-full">
+            <table id="session-transactions-table" class="table table-zebra table-sm w-full table-mobile-card">
                 <thead>
                     <tr>
                         <th>No. Invoice</th>
@@ -137,9 +137,9 @@
                 <tbody>
                     @forelse($transactions as $trans)
                         <tr>
-                            <td class="font-mono font-bold text-sm">{{ $trans->invoice_number }}</td>
-                            <td class="text-base-content/60 text-xs">{{ $trans->created_at->timezone('Asia/Jakarta')->format('H:i:s') }}</td>
-                            <td>
+                            <td data-label="Invoice" class="font-mono font-bold text-sm">{{ $trans->invoice_number }}</td>
+                            <td data-label="Waktu" class="text-base-content/60 text-xs">{{ $trans->created_at->timezone('Asia/Jakarta')->format('H:i:s') }}</td>
+                            <td data-label="Terapis">
                                 @php
                                     $tNames = $trans->items->flatMap(fn($item) => $item->therapists->pluck('name'))->filter()->unique()->values();
                                 @endphp
@@ -151,19 +151,19 @@
                                     <span class="text-base-content/40 text-xs">-</span>
                                 @endif
                             </td>
-                            <td>
+                            <td data-label="Pelanggan">
                                 @if($trans->customer)
                                     <span class="font-bold">{{ $trans->customer->name }}</span>
                                 @else
                                     <span class="text-base-content/50 italic">Walk-in</span>
                                 @endif
                             </td>
-                            <td>
+                            <td data-label="Metode Bayar">
                                 <span class="badge badge-sm font-bold uppercase">{{ $trans->payment_method }}</span>
                             </td>
-                            <td class="text-base-content/70">{{ $trans->items->sum('quantity') + $trans->transactionPackages->sum('quantity') }} items/paket</td>
-                            <td class="text-right text-primary font-extrabold">Rp {{ number_format($trans->total, 0, ',', '.') }}</td>
-                            <td class="text-center">
+                            <td data-label="Item" class="text-base-content/70">{{ $trans->items->sum('quantity') + $trans->transactionPackages->sum('quantity') }} items/paket</td>
+                            <td data-label="Total" class="text-right text-primary font-extrabold">Rp {{ number_format($trans->total, 0, ',', '.') }}</td>
+                            <td data-label="Aksi" class="text-center">
                                 <a href="{{ route('pos.receipt', $trans->id) }}" target="_blank" class="btn btn-xs btn-outline btn-primary">
                                     <i class="fa-solid fa-receipt"></i> Cetak
                                 </a>

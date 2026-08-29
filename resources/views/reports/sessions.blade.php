@@ -42,7 +42,7 @@
 
         <!-- Table View -->
         <div class="overflow-x-auto">
-            <table id="cashier-sessions-table" class="table table-zebra table-sm w-full">
+            <table id="cashier-sessions-table" class="table table-zebra table-sm w-full table-mobile-card">
                 <thead>
                     <tr>
                         <th>Waktu Buka / Tutup</th>
@@ -58,13 +58,13 @@
                 <tbody>
                     @forelse($sessions as $session)
                         <tr>
-                            <td>
+                            <td data-label="Waktu">
                                 <div class="font-bold text-base-content">{{ $session->opened_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') }} WIB</div>
                                 <div class="text-[10px] text-base-content/60 mt-1">
                                     {{ $session->closed_at ? 'Tutup: ' . $session->closed_at->timezone('Asia/Jakarta')->format('d/m/Y H:i') . ' WIB' : 'Belum Ditutup' }}
                                 </div>
                             </td>
-                            <td class="font-bold">
+                            <td data-label="Terapis" class="font-bold">
                                 @php
                                     $therapistNames = $session->transactions->flatMap(fn($t) => $t->items->flatMap(fn($item) => $item->therapists->pluck('name')))->filter()->unique()->values();
                                 @endphp
@@ -76,11 +76,11 @@
                                     <span class="text-base-content/40 text-xs">-</span>
                                 @endif
                             </td>
-                            <td class="text-right">Rp {{ number_format($session->opening_amount, 0, ',', '.') }}</td>
+                            <td data-label="Modal" class="text-right">Rp {{ number_format($session->opening_amount, 0, ',', '.') }}</td>
                             
                             @if($session->status === 'closed')
-                                <td class="text-right text-info font-bold">Rp {{ number_format($session->system_closing_amount, 0, ',', '.') }}</td>
-                                <td class="text-right text-success font-black">Rp {{ number_format($session->closing_amount, 0, ',', '.') }}</td>
+                                <td data-label="Ekspektasi" class="text-right text-info font-bold">Rp {{ number_format($session->system_closing_amount, 0, ',', '.') }}</td>
+                                <td data-label="Aktual" class="text-right text-success font-black">Rp {{ number_format($session->closing_amount, 0, ',', '.') }}</td>
                                 
                                 @php
                                     $diff = $session->closing_amount - $session->system_closing_amount;

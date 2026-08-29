@@ -159,7 +159,7 @@
 
                     <!-- Selected Products Table -->
                     <div class="overflow-x-auto rounded-xl border border-base-200">
-                        <table class="table table-sm w-full">
+                        <table class="table table-sm w-full table-mobile-card">
                             <thead class="bg-base-200 text-base-content/70">
                                 <tr>
                                     <th class="w-10">#</th>
@@ -173,10 +173,10 @@
                             <tbody>
                                 <template x-for="(item, index) in items" :key="'item-' + index + '-' + item.id">
                                     <tr class="hover bg-base-50">
-                                        <td>
+                                        <td data-label="#">
                                             <span class="text-base-content/40 font-mono text-xs" x-text="index + 1"></span>
                                         </td>
-                                        <td>
+                                        <td data-label="Nama Produk">
                                             <div class="flex items-center gap-2">
                                                 <div
                                                     class="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">

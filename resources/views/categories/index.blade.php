@@ -62,7 +62,7 @@
         <div class="card-body p-0">
             <!-- Table View -->
             <div class="overflow-x-auto">
-                <table id="categories-table" class="table table-zebra w-full">
+                <table id="categories-table" class="table table-zebra w-full table-mobile-card">
                     <thead class="bg-base-200 text-base-content/70">
                         <tr>
                             <th>No</th>
@@ -77,20 +77,20 @@
                         @php $no = 1; @endphp
                         @forelse($categories as $cat)
                             <tr>
-                                <td class="text-base-content/60">{{ $no++ }}</td>
-                                <td class="font-bold text-base">{{ $cat->name }}</td>
-                                <td class="font-mono text-xs opacity-70">{{ $cat->slug }}</td>
-                                <td>
+                                <td data-label="No" class="text-base-content/60">{{ $no++ }}</td>
+                                <td data-label="Nama" class="font-bold text-base">{{ $cat->name }}</td>
+                                <td data-label="Slug" class="font-mono text-xs opacity-70">{{ $cat->slug }}</td>
+                                <td data-label="Jumlah Produk">
                                     <div class="badge badge-success badge-outline font-bold">
                                         {{ $cat->products_count }} Produk
                                     </div>
                                 </td>
-                                <td>
+                                <td data-label="Komisi">
                                     <div class="badge badge-warning badge-outline font-bold">
                                         {{ number_format($cat->commission_percent, 0, ',', '.') }}%
                                     </div>
                                 </td>
-                                <td class="text-right space-x-1">
+                                <td data-label="Aksi" class="text-right space-x-1">
                                     <button type="button" @click="openEditModal({{ $cat->id }}, '{{ addslashes($cat->name) }}', {{ $cat->commission_percent }})"
                                         class="btn btn-info btn-sm btn-square" title="Edit">
                                         <i class="fa-solid fa-pen-to-square"></i>

@@ -56,7 +56,7 @@
 
             <!-- Table -->
             <div class="overflow-x-auto max-h-[calc(100vh-22rem)]">
-                <table id="inventory-table" class="table table-zebra table-pin-rows w-full">
+                <table id="inventory-table" class="table table-zebra table-pin-rows w-full table-mobile-card">
                     <thead class="bg-base-200 text-base-content/70">
                         <tr>
                             <th>Tanggal & Waktu</th>
@@ -72,33 +72,33 @@
                         @forelse($logs as $log)
                             <tr>
                                 {{-- Date & Time --}}
-                                <td class="font-mono text-xs text-base-content/70">
+                                <td data-label="Tanggal" class="font-mono text-xs text-base-content/70">
                                     {{ $log->created_at->format('d/m/Y H:i') }}
                                 </td>
 
                                 {{-- Product Name & SKU --}}
-                                <td>
+                                <td data-label="Produk">
                                     <div class="font-bold text-base-content">{{ $log->product->name ?? '-' }}</div>
                                     <div class="text-[10px] text-base-content/50 font-bold uppercase font-mono mt-0.5">SKU: {{ $log->product->sku ?? '-' }}</div>
                                 </td>
 
                                 {{-- Type Badge --}}
-                                <td>
+                                <td data-label="Tipe">
                                     <div class="badge font-bold text-xs {{ $log->type === 'in' ? 'badge-success badge-outline' : 'badge-error badge-outline' }}">
                                         {{ $log->type === 'in' ? 'Masuk' : 'Keluar' }}
                                     </div>
                                 </td>
 
                                 {{-- Quantity --}}
-                                <td class="font-extrabold {{ $log->type === 'in' ? 'text-success' : 'text-error' }}">
+                                <td data-label="Qty" class="font-extrabold {{ $log->type === 'in' ? 'text-success' : 'text-error' }}">
                                     {{ $log->type === 'in' ? '+' : '-' }}{{ $log->quantity }}
                                 </td>
 
                                 {{-- Note --}}
-                                <td class="text-base-content/70 italic max-w-[180px] truncate text-sm">{{ $log->note ?? '-' }}</td>
+                                <td data-label="Catatan" class="text-base-content/70 italic max-w-[180px] truncate text-sm">{{ $log->note ?? '-' }}</td>
 
                                 {{-- Status --}}
-                                <td>
+                                <td data-label="Status">
                                     @php
                                         $statusClass = match($log->status) {
                                             'pending'  => 'badge-warning badge-outline',
@@ -113,7 +113,7 @@
                                 </td>
 
                                 {{-- Actions --}}
-                                <td class="text-right space-x-1">
+                                <td data-label="Aksi" class="text-right space-x-1">
                                     <button type="button" 
                                         @click="selectedLog = {
                                             product_name: '{{ addslashes($log->product->name ?? '-') }}',
