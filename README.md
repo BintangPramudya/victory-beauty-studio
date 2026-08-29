@@ -1,59 +1,141 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# KlinikKu — Sistem POS Klinik Kecantikan
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem Point-of-Sale berbasis web yang dirancang khusus untuk operasional klinik kecantikan. Mengelola transaksi kasir, inventori produk, supply chain, hingga pelaporan keuangan dalam satu platform terintegrasi.
 
-## About Laravel
+## Anggota Tim
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Nama | Peran |
+|------|-------|
+| Bintang Pramudya Panjie Purna | Fullstack Developer |
+| Alifa Nurfatwa Tsabita | Penulis Proposal |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Tech Stack
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+| Komponen | Teknologi |
+|----------|-----------|
+| Backend | Laravel 12, PHP 8.2 |
+| Database | MySQL |
+| Frontend | Tailwind CSS 4, DaisyUI 5, Alpine.js |
+| Chart | Chart.js |
+| Build Tool | Vite 7 |
+| PDF Generator | DomPDF |
+| Excel Export | PhpSpreadsheet |
+| Font | Google Fonts — Outfit |
 
-## Learning Laravel
+## Fitur Utama
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+### 1. Point of Sale (POS)
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- **Session Kasir** — Sistem buka/tutup kasir dengan pencatatan modal awal dan perhitungan otomatis closing amount
+- **Produk & Paket** — Pilih produk fisik, treatment/jasa, atau paket bundling dengan kustomisasi item per transaksi
+- **Item Manual** — Tambahkan item di luar katalog dengan nama dan harga bebas
+- **Assign Terapis** — Hubungkan satu atau lebih terapis per item transaksi
+- **Multi Pembayaran** — Cash, QRIS, Kartu Debit, E-Wallet
+- **Down Payment (DP)** — Pembayaran parsial dengan pelacakan sisa tagihan
+- **Promo & Diskon** — Tiga tipe promo: minimal pembelian, per produk, per pakon. Diskon persentase (dengan cap maksimal) atau nominal tetap
+- **Poin Loyalitas** — Otomatis 1 poin setiap Rp10.000 untuk pelanggan terdaftar
+- **Cetak Struk Bluetooth** — Cetak langsung ke printer thermal 58mm/80mm via Web Bluetooth API, tanpa plugin
+- **Struk PDF** — Generasi struk PDF untuk pencetakan atau pengiriman digital
 
-## Laravel Sponsors
+### 2. Manajemen Produk & Inventori
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+- **Dua Tipe Produk** — Produk fisik (dengan stok) dan treatment/jasa (tanpa stok)
+- **Kategori** — Pengelompokan produk dengan pengaturan persen komisi per kategori
+- **Log Inventori** — Setiap perubahan stok tercatat (in/out) beserta catatan dan status
+- **Approval Workflow** — Perubahan stok oleh non-admin bersifat pending dan membutuhukan persetujuan admin
 
-### Premium Partners
+### 3. Supply Chain
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+- **Data Pemasok** — CRUD pemasok dengan kontak dan status aktif/nonaktif
+- **Purchase Order** — Alur lengkap: Draft → Ordered → Partial/Received → Dibatalkan
+- **Auto Update Stok** — Stok otomatis bertambah saat barang diterima
+- **Export PO** — Cetak purchase order dalam format PDF
+- **Alert Stok Menipis** — Tautan otomatis dari produk stok rendah ke form PO baru
 
-## Contributing
+### 4. Pelaporan & Analitik
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- **Dashboard** — KPI harian (total penjualan, jumlah transaksi, produk, stok menipis), grafik penjualan 7 hari, grafik kategori, produk terlaris
+- **Laporan Transaksi** — Filter berdasarkan rentang tanggal, metode bayar, kategori, dan terapis
+- **Export** — Excel (.xlsx) dengan formatting profesional dan PDF untuk cetak
+- **Laporan Komisi Terapis** — Perhitungan komisi per item berdasarkan persen kategori, dibagi rata jika ada beberapa terapis
+- **Laporan Sesi Kasir** — Detail setiap sesi kasir beserta transaksi yang tercatat
+- **Export Ulang Tahun** — Data ulang tahun pelanggan per bulan untuk keperluan promosi
 
-## Code of Conduct
+### 5. Manajemen Pengguna & Akses
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **RBAC Custom** — Sistem Role-Based Access Control yang dibangun dari nol
+- **4 Role** — Admin (akses penuh), Kasir (POS & laporan), Stok (inventori & master data), Manager (lihat laporan)
+- **46 Permission** — Terkelompok dalam 12 grup: pos, produk, kategori, pelanggan, inventori, promo, paket, terapis, laporan, pengguna, rbac, pengaturan, supply chain
 
-## Security Vulnerabilities
+## Instalasi & Menjalankan Aplikasi
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+### Prasyarat
 
-## License
+- PHP >= 8.2
+- Composer
+- Node.js & npm
+- MySQL
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+### Langkah Instalasi
+
+```bash
+# Clone repository
+git clone https://github.com/username/klinikku-pos.git
+cd klinikku-pos
+
+# Install dependencies PHP & Node
+composer install
+npm install
+
+# Setup environment
+cp .env.example .env
+php artisan key:generate
+
+# Konfigurasi database di file .env, lalu jalankan migrasi & seed
+php artisan migrate:fresh --seed
+
+# Build aset frontend
+npm run build
+```
+
+### Menjalankan Aplikasi
+
+```bash
+php artisan serve
+```
+
+Aplikasi dapat diakses di `http://localhost:8000`
+
+### Menjalankan Mode Development (semua layanan sekaligus)
+
+```bash
+composer dev
+```
+
+Perintah ini menjalankan artisan serve, queue worker, logs, dan Vite dev server secara bersamaan.
+
+## Akun Default
+
+| Email | Password | Role |
+|-------|----------|------|
+| admin@klinik.com | password | Admin |
+| kasir@klinik.com | password | Kasir |
+| manager@klinik.com | password | Manager |
+| stok@klinik.com | password | Stok |
+
+## Struktur Database
+
+Aplikasi ini menggunakan 20+ tabel relasional mencakup:
+
+- **users, roles, permissions, role_permission** — Sistem autentikasi & otorisasi
+- **products, categories** — Master data produk
+- **customers** — Data pelanggan dengan poin loyalitas
+- **therapists** — Data terapis
+- **packages, package_products** — Paket bundling produk
+- **promos** — Konfigurasi promo & diskon
+- **transactions, transaction_items, transaction_packages** — Transaksi penjualan
+- **transaction_item_therapist** — Relasi many-to-many terapis & item transaksi
+- **cashier_sessions** — Sesi kasir
+- **inventories** — Log perubahan stok
+- **suppliers, purchase_orders, purchase_order_items** — Supply chain
+- **settings** — Pengaturan sistem (nama klinik, logo, pajak, lebar printer)
