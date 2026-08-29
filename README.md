@@ -80,8 +80,8 @@ Sistem Point-of-Sale berbasis web yang dirancang khusus untuk operasional klinik
 
 ```bash
 # Clone repository
-git clone https://github.com/username/klinikku-pos.git
-cd klinikku-pos
+git clone https://github.com/BintangPramudya/victory-beauty-studio.git
+cd victory-beauty-studio
 
 # Install dependencies PHP & Node
 composer install
