@@ -61,6 +61,7 @@
         const add = (text, opts) => lines.push(Object.assign({ text: String(text) }, opts));
 
         add(data.clinicName ? data.clinicName.toUpperCase() : 'KLINIK KECANTIKAN', { center: true, bold: true });
+        if (data.clinicHeader) add(data.clinicHeader, { center: true });
         if (data.clinicAddress) add(data.clinicAddress, { center: true });
         if (data.clinicPhone) add('Telp: ' + data.clinicPhone, { center: true });
         add('='.repeat(width), { bold: true });
@@ -133,15 +134,36 @@
         return typeof navigator !== 'undefined' && 'bluetooth' in navigator;
     }
 
-    async function connect() {
+    async function connect(deviceOverride = null) {
         if (!isSupported()) {
             throw new Error('not_supported');
         }
         if (gattServer && gattServer.connected && gattCharacteristic) {
-            return gattCharacteristic;
+            if (!deviceOverride || bluetoothDevice === deviceOverride) {
+                return gattCharacteristic;
+            }
+            disconnect();
         }
 
-        const device = await navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+        let device = deviceOverride;
+        if (!device) {
+            const saved = (function () {
+                try {
+                    const data = localStorage.getItem('bt_default_printer');
+                    if (data) return JSON.parse(data);
+                    const legacyName = localStorage.getItem(STORAGE_KEY);
+                    return legacyName ? { name: legacyName } : null;
+                } catch (e) {
+                    return null;
+                }
+            })();
+
+            if (saved) {
+                const devices = await listDevices();
+                device = devices.find(d => d.id === saved.address || d.name === saved.name) || null;
+            }
+        }
+        device = device || await requestDevice();
         bluetoothDevice = device;
         device.addEventListener('gattserverdisconnected', onDisconnected);
 
@@ -171,10 +193,56 @@
         throw new Error('no_write_char');
     }
 
+    async function requestDevice() {
+        if (!isSupported()) {
+            throw new Error('not_supported');
+        }
+        return navigator.bluetooth.requestDevice({ acceptAllDevices: true });
+    }
+
+    async function listDevices() {
+        if (!isSupported() || !navigator.bluetooth.getDevices) return [];
+        return navigator.bluetooth.getDevices();
+    }
+
     function onDisconnected() {
         gattServer = null;
         gattCharacteristic = null;
         bluetoothDevice = null;
+    }
+
+    async function reconnect() {
+        if (!isSupported()) throw new Error('not_supported');
+        if (gattServer && gattServer.connected && gattCharacteristic) return gattCharacteristic;
+
+        const savedName = (function () { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } })();
+        if (!savedName) throw new Error('no_saved_printer');
+
+        if (navigator.bluetooth.getDevices) {
+            const devices = await navigator.bluetooth.getDevices();
+            const saved = devices.find(d => d.name === savedName);
+            if (saved && saved.gatt) {
+                bluetoothDevice = saved;
+                saved.addEventListener('gattserverdisconnected', onDisconnected);
+                const server = await saved.gatt.connect();
+                const services = await server.getPrimaryServices();
+                for (const service of services) {
+                    let characteristics = [];
+                    try { characteristics = await service.getCharacteristics(); } catch (e) { continue; }
+                    for (const characteristic of characteristics) {
+                        const props = characteristic.properties;
+                        if (props.write || props.writeWithoutResponse) {
+                            gattServer = server;
+                            gattCharacteristic = characteristic;
+                            return gattCharacteristic;
+                        }
+                    }
+                }
+                throw new Error('no_write_char');
+            }
+        }
+
+        throw new Error('device_not_found');
     }
 
     async function writeChunk(characteristic, bytes) {
@@ -189,11 +257,35 @@
         }
     }
 
-    async function print(data) {
+    async function print(data, options = {}) {
         if (!isSupported()) {
             throw new Error('not_supported');
         }
-        const characteristic = await connect();
+
+        let device = null;
+        if (options.savedOnly) {
+            if (gattServer && gattServer.connected && gattCharacteristic && bluetoothDevice) {
+                device = bluetoothDevice;
+            }
+
+            let saved = null;
+            try {
+                const savedData = localStorage.getItem('bt_default_printer');
+                saved = savedData ? JSON.parse(savedData) : null;
+                if (!saved) {
+                    const legacyName = localStorage.getItem(STORAGE_KEY);
+                    saved = legacyName ? { name: legacyName } : null;
+                }
+            } catch (e) {}
+
+            if (!device && saved) {
+                const devices = await listDevices();
+                device = devices.find(d => d.id === saved.address || d.name === saved.name) || null;
+            }
+            if (!device) throw new Error('device_not_found');
+        }
+
+        const characteristic = await connect(device);
         const width = data.width === 58 ? 32 : 48;
         const lines = buildLines(data, width);
 
@@ -207,6 +299,21 @@
         }
         await writeChunk(characteristic, feed);
         await writeChunk(characteristic, cut);
+    }
+
+    async function printRaw(text, deviceId = null) {
+        if (!isSupported()) {
+            throw new Error('not_supported');
+        }
+
+        let device = null;
+        if (deviceId) {
+            const devices = await listDevices();
+            device = devices.find(d => d.id === deviceId || d.name === deviceId) || null;
+        }
+
+        const characteristic = await connect(device);
+        await writeChunk(characteristic, encodeUtf8(String(text)));
     }
 
     function status() {
@@ -230,8 +337,12 @@
 
     window.BTPrinter = {
         isSupported: isSupported,
+        requestDevice: requestDevice,
+        listDevices: listDevices,
         connect: connect,
+        reconnect: reconnect,
         print: print,
+        printRaw: printRaw,
         status: status,
         disconnect: disconnect
     };

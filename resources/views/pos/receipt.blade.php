@@ -42,6 +42,7 @@
         .text-muted { color: #6b7280; }
         .divider { border: none; border-top: 1px dashed #9ca3af; margin: 8px 0; }
         .logo-img { max-width: 60px; max-height: 60px; margin: 0 auto 8px; display: block; }
+        .logo-placeholder { width: 40px; height: 40px; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; background: #10b981; color: #fff; border-radius: 6px; font-weight: bold; font-size: 1.1rem; }
         .clinic-name { font-size: 1rem; font-weight: bold; letter-spacing: 0.5px; margin-bottom: 2px; }
         .clinic-info { font-size: 0.65rem; color: #6b7280; line-height: 1.4; }
         .receipt-title { font-size: 0.7rem; font-weight: bold; letter-spacing: 1px; margin: 8px 0 4px; color: #374151; }
@@ -54,6 +55,9 @@
         .status-badge { display: inline-block; padding: 2px 8px; border: 1px solid #f59e0b; color: #f59e0b; font-size: 0.7rem; font-weight: bold; margin-top: 6px; }
         .footer-msg { font-size: 0.65rem; color: #6b7280; margin-top: 12px; text-align: center; line-height: 1.4; }
         .thank-you { font-weight: bold; font-size: 0.8rem; margin-bottom: 4px; }
+        .qr-block { margin-bottom: 10px; }
+        .qr-block i { display: block; font-size: 2rem; color: #111827; }
+        .qr-block span { display: block; font-size: 0.5rem; font-weight: bold; letter-spacing: 1px; color: #6b7280; }
 
         .print-btn {
             margin-top: 20px;
@@ -116,9 +120,12 @@
         $clinicAddress = \App\Models\Setting::get('clinic_address', '');
         $clinicPhone = \App\Models\Setting::get('clinic_phone', '');
         $clinicLogo = \App\Models\Setting::get('clinic_logo', '');
+        $receiptHeader = \App\Models\Setting::get('receipt_header', '');
         $clinicFooter = \App\Models\Setting::get('clinic_footer', 'Barang yang dibeli tidak dapat ditukar.');
         $taxRate = \App\Models\Setting::get('tax_rate', '11');
         $taxLabel = \App\Models\Setting::get('tax_label', 'PPN');
+        $showLogo = \App\Models\Setting::get('show_logo', '1') === '1';
+        $showQr = \App\Models\Setting::get('show_qr', '1') === '1';
         $payLabel = $transaction->payment_method === 'Cash' ? 'Tunai' : $transaction->payment_method;
         $dpLabel = $transaction->dp_method === 'Cash' ? 'Tunai' : $transaction->dp_method;
     @endphp
@@ -126,10 +133,17 @@
     <div class="receipt-container" data-invoice="{{ $transaction->invoice_number }}">
         {{-- Header --}}
         <div class="text-center">
-            @if($clinicLogo)
-                <img src="{{ asset($clinicLogo) }}" alt="Logo" class="logo-img">
+            @if($showLogo)
+                @if($clinicLogo)
+                    <img src="{{ asset($clinicLogo) }}" alt="Logo" class="logo-img">
+                @else
+                    <div class="logo-placeholder">{{ substr($clinicName, 0, 1) }}</div>
+                @endif
             @endif
             <div class="clinic-name">{{ strtoupper($clinicName) }}</div>
+            @if($receiptHeader)
+                <div class="clinic-info">{{ $receiptHeader }}</div>
+            @endif
             @if($clinicAddress)
                 <div class="clinic-info">{{ $clinicAddress }}</div>
             @endif
@@ -290,6 +304,9 @@
 
         {{-- Footer --}}
         <div class="text-center footer-msg">
+            @if($showQr)
+                <div class="qr-block"><i class="fa-solid fa-qrcode"></i><span>Pindai Struk</span></div>
+            @endif
             <div class="thank-you">TERIMA KASIH</div>
             <div>{{ $clinicFooter }}</div>
         </div>
@@ -312,6 +329,7 @@
             'clinicName' => $clinicName,
             'clinicAddress' => $clinicAddress,
             'clinicPhone' => $clinicPhone,
+            'clinicHeader' => $receiptHeader,
             'clinicFooter' => $clinicFooter,
             'width' => (int) \App\Models\Setting::get('printer_width', '80'),
             'invoice' => $transaction->invoice_number,

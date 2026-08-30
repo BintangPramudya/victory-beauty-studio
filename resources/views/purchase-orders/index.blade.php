@@ -94,11 +94,11 @@
                                 <td data-label="Dibuat Oleh" class="text-sm text-base-content/70">{{ $o->creator->name ?? '-' }}</td>
                                 <td data-label="Aksi" class="text-right">
                                     @if($o->status === 'draft')
-                                        <a href="{{ route('purchase-orders.edit', $o->id) }}" class="btn btn-info btn-xs btn-square" title="Edit">
+                                        <a href="{{ route('purchase-orders.edit', $o->id) }}" class="btn btn-info btn-square" title="Edit">
                                             <i class="fa-solid fa-pen-to-square text-[10px]"></i>
                                         </a>
                                     @endif
-                                    <a href="{{ route('purchase-orders.show', $o->id) }}" class="btn btn-primary btn-xs btn-square" title="Detail">
+                                    <a href="{{ route('purchase-orders.show', $o->id) }}" class="btn btn-primary btn-square" title="Detail">
                                         <i class="fa-solid fa-eye text-[10px]"></i>
                                     </a>
                                 </td>

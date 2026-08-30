@@ -1,287 +1,267 @@
 @extends('layouts.app')
 
 @section('title', 'Pengaturan Struk')
-@section('page_title', 'Pengaturan Struk & Identitas Klinik')
+@section('page_title', 'Pengaturan Klinik & Struk')
+
+@section('styles')
+<style>
+    .form-group { margin-bottom: 1rem; }
+    .form-label {
+        display: block;
+        font-weight: 700;
+        font-size: 0.8rem;
+        color: #374151;
+        margin-bottom: 0.375rem;
+    }
+    .form-hint {
+        display: block;
+        font-size: 0.7rem;
+        color: #9ca3af;
+        margin-top: 0.25rem;
+        line-height: 1.4;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    @media (max-width: 768px) {
+        .card-body { padding: 1rem; }
+        .card-title { font-size: 0.9rem; }
+
+        .preview-receipt {
+            width: 100% !important;
+            max-width: 260px;
+            font-size: 8px;
+            padding: 12px;
+        }
+        .preview-receipt .clinic-name { font-size: 0.7rem; }
+        .preview-receipt .flex { font-size: 7px; }
+
+        .page-header h2 { font-size: 1.1rem; }
+        .page-header p { font-size: 0.7rem; }
+    }
+
+    @media (max-width: 380px) {
+        .preview-receipt {
+            max-width: 220px;
+            font-size: 7px;
+            padding: 8px;
+        }
+    }
+</style>
+@endsection
 
 @section('content')
-    <div class="space-y-6" x-data="receiptPreview()">
-        <div class="card bg-base-100 border border-base-200 shadow-sm">
-            <div class="card-body p-6">
-                <h3 class="card-title text-base-content">
-                    <i class="fa-solid fa-gear text-secondary"></i> Pengaturan Struk
+<div class="mb-6">
+    <div class="page-header">
+        <h2 class="text-2xl font-bold text-base-content">Pengaturan Klinik & Struk</h2>
+        <p class="text-sm text-base-content/60">Atur informasi klinik dan tampilan struk kasir.</p>
+    </div>
+</div>
+
+<form action="{{ route('settings.update') }}" method="POST" enctype="multipart/form-data">
+    @csrf
+    @method('PUT')
+
+    @if(session('success'))
+    <div class="alert alert-success mb-6">
+        <i class="fa-solid fa-circle-check"></i>
+        <span>{{ session('success') }}</span>
+    </div>
+    @endif
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Card: Informasi Klinik -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h3 class="card-title text-base font-bold mb-4">
+                    <i class="fa-solid fa-store text-primary mr-2"></i> Informasi Klinik
                 </h3>
-                <p class="text-sm text-base-content/60">Atur identitas klinik yang tampil pada struk cetak dan PDF.</p>
 
-                @if(session('success'))
-                    <div class="alert alert-success mt-4">
-                        <i class="fa-solid fa-circle-check"></i>
-                        <span>{{ session('success') }}</span>
-                    </div>
-                @endif
+                <div class="form-group">
+                    <label class="form-label" for="clinic_name">Nama Klinik</label>
+                    <input type="text" name="clinic_name" id="clinic_name" value="{{ old('clinic_name', $settings['clinic_name']) }}" class="input input-bordered w-full" required />
+                    <span class="form-hint">Nama klinik tampil di sidebar dan struk.</span>
+                </div>
 
-                <form action="{{ route('settings.update') }}" method="POST" enctype="multipart/form-data" class="mt-4">
-                    @csrf
-                    @method('PUT')
+                <div class="form-group">
+                    <label class="form-label" for="clinic_address">Alamat Klinik</label>
+                    <textarea name="clinic_address" id="clinic_address" class="textarea textarea-bordered w-full" rows="3">{{ old('clinic_address', $settings['clinic_address']) }}</textarea>
+                    <span class="form-hint">Akan dicetak di bawah nama klinik pada struk.</span>
+                </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="form-control">
-                            <label class="label">
-                                <span class="label-text font-bold">Nama Klinik / Toko</span>
-                            </label>
-                            <input type="text" name="clinic_name" value="{{ $settings['clinic_name'] }}" required
-                                class="input input-bordered w-full" placeholder="Nama klinik atau toko"
-                                x-model="clinicName">
-                        </div>
+                <div class="form-group">
+                    <label class="form-label" for="clinic_phone">No. Telepon</label>
+                    <input type="text" name="clinic_phone" id="clinic_phone" value="{{ old('clinic_phone', $settings['clinic_phone']) }}" class="input input-bordered w-full" placeholder="Contoh: 0812-3456-7890" />
+                </div>
 
-                        <div class="form-control">
-                            <label class="label">
-                                <span class="label-text font-bold">No. Telepon</span>
-                            </label>
-                            <input type="text" name="clinic_phone" value="{{ $settings['clinic_phone'] }}"
-                                class="input input-bordered w-full" placeholder="Contoh: 0812-3456-7890"
-                                x-model="clinicPhone">
-                        </div>
-                    </div>
+                <div class="form-group">
+                    <label class="form-label">Logo Klinik</label>
 
-                    <div class="form-control mt-4">
-                        <label class="label">
-                            <span class="label-text font-bold">Alamat</span>
-                        </label>
-                        <textarea name="clinic_address" rows="2" class="textarea textarea-bordered w-full"
-                            placeholder="Alamat lengkap klinik" x-model="clinicAddress">{{ $settings['clinic_address'] }}</textarea>
-                    </div>
-
-                    <div class="form-control mt-4">
-                        <label class="label">
-                            <span class="label-text font-bold">Pesan Footer Struk</span>
-                        </label>
-                        <input type="text" name="clinic_footer" value="{{ $settings['clinic_footer'] }}"
-                            class="input input-bordered w-full" placeholder="Contoh: Barang yang dibeli tidak dapat ditukar."
-                            x-model="clinicFooter">
-                    </div>
-
-                    <div class="form-control mt-4">
-                        <label class="label">
-                            <span class="label-text font-bold">Logo Klinik</span>
-                        </label>
-                        <div class="flex items-center gap-4">
-                            <input type="file" name="clinic_logo" accept="image/*"
-                                class="file-input file-input-bordered w-full max-w-xs"
-                                @change="handleLogo($event)">
-                            <input type="hidden" name="remove_logo" value="1" x-show="logoRemoved" x-model="logoRemovedChecked">
-                            @if($settings['clinic_logo'])
-                                <div class="avatar" x-show="!logoRemoved">
-                                    <div class="w-12 h-12 rounded">
-                                        <img src="{{ asset($settings['clinic_logo']) }}" alt="Logo" id="current-logo">
-                                    </div>
-                                </div>
-                                <button type="button" class="btn btn-error btn-xs gap-1" x-show="!logoRemoved"
-                                    @click="logoRemoved = true; logoUrl = ''">
-                                    <i class="fa-solid fa-trash"></i> Hapus
-                                </button>
-                            @endif
-                            <div x-show="logoRemoved" class="text-sm text-error">
-                                <i class="fa-solid fa-circle-info"></i> Logo akan dihapus saat disimpan
-                            </div>
-                        </div>
-                        <label class="label">
-                            <span class="label-text-alt text-base-content/50">Format: PNG, JPG, SVG. Maks 2MB.</span>
+                    @if($settings['clinic_logo'])
+                    <div class="mb-3 flex items-center gap-3">
+                        <img src="{{ asset($settings['clinic_logo']) }}" alt="Logo" class="w-16 h-16 object-contain rounded-lg border border-base-300 bg-white p-1">
+                        <label class="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" name="remove_logo" value="1" class="checkbox checkbox-error checkbox-sm">
+                            <span class="text-error text-xs font-bold">Hapus Logo</span>
                         </label>
                     </div>
+                    @endif
 
-                    <div class="divider text-base-content/40 text-xs mt-6 mb-2">PENGATURAN PAJAK</div>
+                    <input type="file" name="clinic_logo" accept="image/png,image/jpeg,image/jpg,image/svg+xml" class="file-input file-input-bordered w-full" onchange="previewLogo(this)">
+                    <span class="form-hint">Format: PNG, JPG, SVG. Maks: 2MB. Logo tampil di sidebar & struk.</span>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div class="form-control">
-                            <label class="label">
-                                <span class="label-text font-bold">Tarif Pajak (%)</span>
-                            </label>
-                            <input type="number" name="tax_rate" value="{{ $settings['tax_rate'] }}" required
-                                min="0" max="100" step="0.5"
-                                class="input input-bordered w-full" placeholder="Contoh: 11"
-                                x-model="taxRate">
-                            <label class="label">
-                                <span class="label-text-alt text-base-content/50">Persentase pajak yang dikenakan.</span>
-                            </label>
-                        </div>
-
-                        <div class="form-control">
-                            <label class="label">
-                                <span class="label-text font-bold">Label Pajak</span>
-                            </label>
-                            <input type="text" name="tax_label" value="{{ $settings['tax_label'] }}"
-                                class="input input-bordered w-full" placeholder="Contoh: PPN"
-                                x-model="taxLabel">
-                            <label class="label">
-                                <span class="label-text-alt text-base-content/50">Nama pajak yang tampil di struk.</span>
-                            </label>
-                        </div>
+                    <div id="logo-preview-container" style="display: none;" class="mt-3">
+                        <img id="logo-preview" class="w-16 h-16 object-contain rounded-lg border border-success bg-white p-1">
+                        <span class="text-xs text-success font-bold mt-1 block">Logo baru</span>
                     </div>
-
-                    <div class="divider text-base-content/40 text-xs mt-6 mb-2">PRINTER BLUETOOTH</div>
-
-                    <div class="form-control">
-                        <label class="label">
-                            <span class="label-text font-bold">Lebar Kertas Printer Thermal</span>
-                        </label>
-                        <select name="printer_width" class="select select-bordered w-full max-w-xs"
-                            x-model="printerWidth">
-                            <option value="80">80 mm (48 karakter)</option>
-                            <option value="58">58 mm (32 karakter)</option>
-                        </select>
-                        <label class="label">
-                            <span class="label-text-alt text-base-content/50">Menentukan jumlah karakter per baris struk saat mencetak via Bluetooth. Pastikan printer dalam mode BLE dan halaman dibuka via Chrome/Edge dengan HTTPS.</span>
-                        </label>
-                    </div>
-
-                    <div class="mt-6">
-                        <button type="submit" class="btn btn-primary">
-                            <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan
-                        </button>
-                    </div>
-                </form>
+                </div>
             </div>
         </div>
 
-        {{-- Preview Struk --}}
-        <div class="card bg-base-100 border border-base-200 shadow-sm">
-            <div class="card-body p-6">
-                <h3 class="card-title text-base-content">
-                    <i class="fa-solid fa-eye text-secondary"></i> Preview Struk
+        <!-- Card: Pengaturan Struk -->
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h3 class="card-title text-base font-bold mb-4">
+                    <i class="fa-solid fa-receipt text-primary mr-2"></i> Pengaturan Struk
                 </h3>
-                <p class="text-sm text-base-content/60">Pratinjau tampilan struk cetak berdasarkan pengaturan di atas.</p>
 
-                <div class="flex justify-center mt-4">
-                    <div class="receipt-preview bg-white shadow-lg" style="width: 300px; font-family: 'Courier New', Courier, monospace; padding: 16px; font-size: 12px; line-height: 1.5;">
-                        {{-- Header --}}
-                        <div style="text-align: center;">
-                            <template x-if="logoUrl">
-                                <img :src="logoUrl" alt="Logo" style="max-width: 60px; max-height: 60px; margin: 0 auto 8px; display: block;">
-                            </template>
-                            <div style="font-weight: bold; font-size: 14px; letter-spacing: 0.5px; margin-bottom: 2px;" x-text="clinicName ? clinicName.toUpperCase() : 'NAMA KLINIK'"></div>
-                            <template x-if="clinicAddress">
-                                <div style="font-size: 10px; color: #6b7280; line-height: 1.4;" x-text="clinicAddress"></div>
-                            </template>
-                            <template x-if="clinicPhone">
-                                <div style="font-size: 10px; color: #6b7280;">Telp: <span x-text="clinicPhone"></span></div>
-                            </template>
+                <div class="form-group">
+                    <label class="form-label" for="receipt_header">Teks Header (Opsional)</label>
+                    <textarea name="receipt_header" id="receipt_header" class="textarea textarea-bordered w-full" rows="2" placeholder="Contoh: Selamat Datang di Klinik Kami">{{ old('receipt_header', $settings['receipt_header'] ?? '') }}</textarea>
+                    <span class="form-hint">Teks yang muncul di atas detail transaksi.</span>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="clinic_footer">Pesan Penutup (Footer)</label>
+                    <textarea name="clinic_footer" id="clinic_footer" class="textarea textarea-bordered w-full" rows="2">{{ old('clinic_footer', $settings['clinic_footer']) }}</textarea>
+                    <span class="form-hint">Contoh: "Terima Kasih, Barang yang sudah dibeli tidak dapat ditukar."</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="form-group">
+                        <label class="form-label" for="printer_width">Ukuran Kertas</label>
+                        <select name="printer_width" id="printer_width" class="select select-bordered w-full">
+                            <option value="58" {{ ($settings['printer_width'] ?? '80') == '58' ? 'selected' : '' }}>58mm (32 Karakter)</option>
+                            <option value="80" {{ ($settings['printer_width'] ?? '') == '80' ? 'selected' : '' }}>80mm (48 Karakter)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="tax_rate">Pajak (%)</label>
+                        <input type="number" name="tax_rate" id="tax_rate" value="{{ old('tax_rate', $settings['tax_rate']) }}" class="input input-bordered w-full" min="0" max="100" step="0.5" required />
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="tax_label">Label Pajak</label>
+                    <input type="text" name="tax_label" id="tax_label" value="{{ old('tax_label', $settings['tax_label']) }}" class="input input-bordered w-full" placeholder="Contoh: PPN" />
+                    <span class="form-hint">Nama pajak yang tampil di struk.</span>
+                </div>
+
+                <div class="form-group mt-2">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="checkbox" name="show_logo" value="1" class="checkbox checkbox-primary checkbox-sm" {{ ($settings['show_logo'] ?? '1') == '1' ? 'checked' : '' }} />
+                        <span class="font-bold text-sm">Tampilkan Logo di Struk</span>
+                    </label>
+                </div>
+
+                <div class="form-group">
+                    <label class="flex items-center gap-3 cursor-pointer">
+                        <input type="checkbox" name="show_qr" value="1" class="checkbox checkbox-primary checkbox-sm" {{ ($settings['show_qr'] ?? '1') == '1' ? 'checked' : '' }} />
+                        <span class="font-bold text-sm">Tampilkan QR Code di Struk</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Preview Section -->
+    <div class="card bg-base-100 shadow-xl mt-6">
+        <div class="card-body">
+            <h3 class="card-title text-base font-bold mb-4">
+                <i class="fa-solid fa-eye text-primary mr-2"></i> Preview Struk
+            </h3>
+            <div class="flex justify-center">
+                <div class="bg-white text-black p-4 font-mono text-[10px] leading-tight border rounded-lg preview-receipt" style="width: 280px;" id="receipt-preview">
+                    <div class="text-center space-y-1">
+                        @if(($settings['show_logo'] ?? '1') == '1')
+                        <div class="flex justify-center mb-1">
+                            @if($settings['clinic_logo'])
+                                <img src="{{ asset($settings['clinic_logo']) }}" alt="Logo" class="w-8 h-8 object-contain rounded">
+                            @else
+                                <span class="flex items-center justify-center w-7 h-7 rounded-lg bg-black text-white font-bold text-sm shadow">{{ substr($settings['clinic_name'], 0, 1) }}</span>
+                            @endif
                         </div>
-
-                        <div style="border-top: 2px double #9ca3af; margin: 10px 0;"></div>
-
-                        <div style="text-align: center; font-size: 10px; font-weight: bold; letter-spacing: 1px; color: #374151;">STRUK PEMBELIAN</div>
-
-                        {{-- Info Transaksi (Contoh) --}}
-                        <div style="margin-top: 8px;">
-                            <div style="display: flex; justify-content: space-between; font-size: 10px;">
-                                <span>No. Invoice</span>
-                                <span style="font-weight: bold;">INV-20260728-001</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 10px;">
-                                <span>Tanggal</span>
-                                <span x-text="currentDate"></span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 10px;">
-                                <span>Kasir</span>
-                                <span>Admin</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 10px;">
-                                <span>Pelanggan</span>
-                                <span>Walk-in</span>
-                            </div>
+                        @endif
+                        <h3 class="text-xs font-extrabold clinic-name">{{ strtoupper($settings['clinic_name']) }}</h3>
+                        @if(!empty($settings['receipt_header'] ?? ''))
+                        <p class="text-gray-600">{{ $settings['receipt_header'] }}</p>
+                        @endif
+                        @if($settings['clinic_address'])
+                        <p class="text-gray-600">{{ $settings['clinic_address'] }}</p>
+                        @endif
+                        @if($settings['clinic_phone'])
+                        <p class="text-gray-600">Telp: {{ $settings['clinic_phone'] }}</p>
+                        @endif
+                        <div class="border-b border-dashed border-gray-400 my-2"></div>
+                        <div class="text-left space-y-1">
+                            <div class="flex justify-between"><span>No. Invoice:</span><span class="font-bold">INV-20260724-0001</span></div>
+                            <div class="flex justify-between"><span>Tanggal:</span><span>{{ now()->format('d/m/Y H:i') }}</span></div>
+                            <div class="flex justify-between"><span>Kasir:</span><span>Admin</span></div>
                         </div>
-
-                        <div style="border-bottom: 1px dashed #9ca3af; margin: 10px 0;"></div>
-
-                        {{-- Items (Contoh) --}}
-                        <div>
-                            <div style="margin: 6px 0;">
-                                <div style="display: flex; justify-content: space-between; font-size: 10px;">
-                                    <span style="font-weight: bold;">Facial Brightening</span>
-                                    <span style="font-weight: bold;">Rp 350.000</span>
-                                </div>
-                                <div style="color: #6b7280; font-size: 9px; margin-top: 2px;">1 x Rp 350.000</div>
-                            </div>
-                            <div style="margin: 6px 0;">
-                                <div style="display: flex; justify-content: space-between; font-size: 10px;">
-                                    <span style="font-weight: bold;">Hair Serum</span>
-                                    <span style="font-weight: bold;">Rp 125.000</span>
-                                </div>
-                                <div style="color: #6b7280; font-size: 9px; margin-top: 2px;">1 x Rp 125.000</div>
-                            </div>
+                        <div class="border-b border-dashed border-gray-400 my-2"></div>
+                        <div class="text-left space-y-1">
+                            <div class="flex justify-between"><span>Contoh Produk</span><span>Rp 15.000</span></div>
+                            <div class="text-gray-500 text-[9px]">1 pcs x Rp 15.000</div>
                         </div>
-
-                        <div style="border-bottom: 1px dashed #9ca3af; margin: 10px 0;"></div>
-
-                        {{-- Summary --}}
-                        <div>
-                            <div style="display: flex; justify-content: space-between; font-size: 10px; margin: 3px 0;">
-                                <span>Subtotal</span>
-                                <span>Rp 475.000</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 10px; margin: 3px 0;" x-show="taxRate > 0">
-                                <span x-text="taxLabel + ' (' + taxRate + '%)'"></span>
-                                <span x-text="'Rp ' + formatNumber(475000 * taxRate / 100)"></span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: bold; border-top: 1px dotted #9ca3af; padding-top: 4px; margin-top: 6px;">
-                                <span>TOTAL</span>
-                                <span x-text="'Rp ' + formatNumber(475000 + (475000 * taxRate / 100))"></span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 10px; margin-top: 6px;">
-                                <span>Tunai (Tunai)</span>
-                                <span x-text="'Rp ' + formatNumber(500000)"></span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between; font-size: 10px; font-weight: bold;">
-                                <span>Kembalian</span>
-                                <span x-text="'Rp ' + formatNumber(500000 - (475000 + (475000 * taxRate / 100)))"></span>
-                            </div>
+                        <div class="border-b border-dashed border-gray-400 my-2"></div>
+                        <div class="text-right space-y-1">
+                            <div class="flex justify-between"><span>Subtotal:</span><span>Rp 15.000</span></div>
+                            @if(($settings['tax_rate'] ?? 0) > 0)
+                            <div class="flex justify-between"><span>{{ $settings['tax_label'] }} ({{ $settings['tax_rate'] }}%):</span><span>Rp 1.650</span></div>
+                            @endif
+                            <div class="flex justify-between font-bold border-t border-dotted border-gray-400 pt-1 mt-1"><span>TOTAL:</span><span>Rp 16.650</span></div>
+                            <div class="flex justify-between"><span>Tunai:</span><span>Rp 20.000</span></div>
+                            <div class="flex justify-between"><span>Kembalian:</span><span class="font-bold">Rp 3.350</span></div>
                         </div>
-
-                        <div style="border-top: 2px double #9ca3af; margin: 12px 0;"></div>
-
-                        {{-- Footer --}}
-                        <div style="text-align: center; font-size: 9px; color: #6b7280; margin-top: 12px; line-height: 1.4;">
-                            <div style="font-weight: bold; font-size: 11px; margin-bottom: 4px;">TERIMA KASIH</div>
-                            <div x-text="clinicFooter || 'Barang yang dibeli tidak dapat ditukar.'"></div>
+                        <div class="border-b border-dashed border-gray-400 my-3"></div>
+                        @if(($settings['show_qr'] ?? '1') == '1')
+                        <div class="flex flex-col items-center space-y-1">
+                            <i class="fa-solid fa-qrcode text-4xl text-black"></i>
+                            <span class="text-[7px] text-gray-500 uppercase font-bold tracking-wider">Pindai Struk</span>
                         </div>
+                        @endif
+                        <p class="text-[9px] font-bold uppercase tracking-widest mt-2">TERIMA KASIH</p>
+                        <p class="text-[9px] text-gray-500">{{ $settings['clinic_footer'] }}</p>
                     </div>
                 </div>
             </div>
         </div>
     </div>
 
-    <script>
-        function receiptPreview() {
-            const now = new Date();
-            const day = String(now.getDate()).padStart(2, '0');
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const year = now.getFullYear();
-            const hours = String(now.getHours()).padStart(2, '0');
-            const minutes = String(now.getMinutes()).padStart(2, '0');
+    <div class="flex justify-end mt-6">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa-solid fa-save"></i> Simpan Pengaturan
+        </button>
+    </div>
+</form>
 
-            return {
-                clinicName: '{{ $settings["clinic_name"] }}',
-                clinicPhone: '{{ $settings["clinic_phone"] }}',
-                clinicAddress: '{!! str_replace("'", "\\'", $settings["clinic_address"]) !!}',
-                clinicFooter: '{{ $settings["clinic_footer"] }}',
-                taxRate: {{ $settings["tax_rate"] }},
-                taxLabel: '{{ $settings["tax_label"] }}',
-                printerWidth: '{{ $settings["printer_width"] }}',
-                logoUrl: @if($settings['clinic_logo']) '{{ asset($settings["clinic_logo"]) }}' @else '' @endif,
-                logoRemoved: false,
-                logoRemovedChecked: '1',
-                currentDate: `${day}/${month}/${year} ${hours}:${minutes}`,
-                handleLogo(event) {
-                    const file = event.target.files[0];
-                    if (file) {
-                        this.logoUrl = URL.createObjectURL(file);
-                        this.logoRemoved = false;
-                    }
-                },
-                formatNumber(num) {
-                    return Math.round(num).toLocaleString('id-ID');
-                }
-            }
-        }
-    </script>
+<script>
+function previewLogo(input) {
+    const container = document.getElementById('logo-preview-container');
+    const preview = document.getElementById('logo-preview');
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            preview.src = e.target.result;
+            container.style.display = 'block';
+        };
+        reader.readAsDataURL(input.files[0]);
+    } else {
+        container.style.display = 'none';
+    }
+}
+</script>
 @endsection

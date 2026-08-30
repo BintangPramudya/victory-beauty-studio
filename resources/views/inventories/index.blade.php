@@ -3,6 +3,57 @@
 @section('title', 'Riwayat Stok')
 @section('page_title', 'Manajemen Stok & Log Gudang')
 
+@section('styles')
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css"
+        rel="stylesheet" />
+    <style>
+        .select2-container--bootstrap-5 {
+            width: 100% !important;
+        }
+
+        .select2-container--bootstrap-5 .select2-selection {
+            min-height: 48px;
+            border-color: hsl(var(--bc) / 0.2);
+            background-color: hsl(var(--b1));
+        }
+
+        .select2-container--bootstrap-5 .select2-selection--single {
+            display: flex;
+            align-items: center;
+        }
+
+        .select2-container--bootstrap-5 .select2-selection--single .select2-selection__rendered {
+            padding-left: 12px;
+            color: hsl(var(--bc));
+        }
+
+        .select2-container--bootstrap-5 .select2-selection--single .select2-selection__arrow {
+            height: 100%;
+        }
+
+        .select2-container--bootstrap-5.select2-container--focus .select2-selection,
+        .select2-container--bootstrap-5.select2-container--open .select2-selection {
+            border-color: hsl(var(--p));
+            box-shadow: 0 0 0 1px hsl(var(--p));
+        }
+
+        .select2-results__option {
+            padding: 8px 12px !important;
+            font-size: 0.875rem;
+        }
+
+        .select2-results__option--highlighted {
+            background-color: hsl(var(--p) / 0.1) !important;
+            color: hsl(var(--bc)) !important;
+        }
+
+        .select2-container--bootstrap-5 .select2-dropdown {
+            z-index: 10000 !important;
+        }
+    </style>
+@endsection
+
 @section('content')
 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6" x-data="{ activeFilter: 'all', detailModalOpen: false, selectedLog: {} }">
     <!-- Left Pane: Stock Logs List -->
@@ -178,9 +229,11 @@
                         <span class="label-text font-bold">Pilih Produk</span>
                     </label>
                     <select id="product_id" name="product_id" required class="select select-bordered w-full bg-base-100">
-                        <option value="" disabled selected>-- Pilih Produk --</option>
+                        <option value=""></option>
                         @foreach($products as $prod)
-                            <option value="{{ $prod->id }}">{{ $prod->name }} (Stok: {{ $prod->stock }} pcs)</option>
+                            <option value="{{ $prod->id }}" {{ (string) old('product_id') === (string) $prod->id ? 'selected' : '' }}>
+                                {{ $prod->name }} (Stok: {{ $prod->stock }} pcs)
+                            </option>
                         @endforeach
                     </select>
                 </div>
@@ -290,8 +343,29 @@
 @endsection
 
 @section('scripts')
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function() {
+        const productSelect = $('#product_id');
+
+        if (productSelect.length && typeof productSelect.select2 === 'function') {
+            productSelect.select2({
+                theme: 'bootstrap-5',
+                width: '100%',
+                placeholder: '-- Cari & pilih produk --',
+                allowClear: true,
+                language: {
+                    noResults: function() {
+                        return 'Produk tidak ditemukan';
+                    },
+                    searching: function() {
+                        return 'Mencari...';
+                    }
+                }
+            });
+        }
+
         window.inventoryTable = new simpleDatatables.DataTable("#inventory-table", {
             searchable: true,
             perPage: 10,

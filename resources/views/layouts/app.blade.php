@@ -8,9 +8,19 @@
     @php
         $appClinicName = \App\Models\Setting::get('clinic_name', 'KLINIK KECANTIKAN');
         $appClinicLogo = \App\Models\Setting::get('clinic_logo', '');
+        $appClinicLogoPath = $appClinicLogo ? public_path($appClinicLogo) : '';
+        $appClinicLogoVersion = $appClinicLogoPath && file_exists($appClinicLogoPath) ? filemtime($appClinicLogoPath) : time();
     @endphp
     <title>@yield('title') - {{ $appClinicName }}</title>
-    <link rel="icon" type="image/png" href="{{ $appClinicLogo ? asset($appClinicLogo) : asset('images/logo.png') }}">
+    @if ($appClinicLogo)
+        <link rel="icon" href="{{ asset($appClinicLogo) }}?v={{ $appClinicLogoVersion }}">
+    @else
+        @php
+            $appClinicInitial = strtoupper(mb_substr(trim($appClinicName), 0, 1));
+            $fallbackFavicon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#10b981"/><text x="32" y="43" text-anchor="middle" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#ffffff">' . e($appClinicInitial) . '</text></svg>';
+        @endphp
+        <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,{{ rawurlencode($fallbackFavicon) }}">
+    @endif
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,13 +84,81 @@
             overflow: hidden !important;
             height: 100vh !important;
         }
+
+        .sidebar-panel {
+            transition: width 200ms ease-in-out;
+        }
+
+        /* Keep the notification panel centered on narrow screens. */
+        @media (max-width: 1023px) {
+            .notification-dropdown > .notification-panel {
+                position: fixed !important;
+                top: 4rem !important;
+                left: 50% !important;
+                right: auto !important;
+                width: min(20rem, calc(100vw - 1rem)) !important;
+                margin-top: 0.75rem !important;
+                transform: translateX(-50%) !important;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .drawer.sidebar-is-collapsed .sidebar-panel {
+                width: 5rem;
+            }
+
+            .drawer.sidebar-is-collapsed .sidebar-brand {
+                justify-content: center;
+                padding-inline: 0.75rem;
+            }
+
+            .drawer.sidebar-is-collapsed .sidebar-brand-logo {
+                margin-right: 0;
+            }
+
+            .drawer.sidebar-is-collapsed .sidebar-brand-name,
+            .drawer.sidebar-is-collapsed #sidebar-menu .menu-title,
+            .drawer.sidebar-is-collapsed .sidebar-logout-label {
+                display: none;
+            }
+
+            .drawer.sidebar-is-collapsed #sidebar-menu {
+                padding-inline: 0.5rem;
+                gap: 0.5rem;
+            }
+
+            .drawer.sidebar-is-collapsed #sidebar-menu > li:not(.menu-title) > a {
+                justify-content: center;
+                padding-inline: 0.75rem;
+                min-height: 2.5rem;
+                font-size: 0;
+            }
+
+            .drawer.sidebar-is-collapsed #sidebar-menu > li:not(.menu-title) > a i {
+                margin-inline: 0;
+                font-size: 1rem;
+            }
+
+            .drawer.sidebar-is-collapsed .logout-form .btn {
+                justify-content: center;
+                padding-inline: 0.5rem;
+                font-size: 0;
+            }
+
+            .drawer.sidebar-is-collapsed .logout-form .btn i {
+                margin-inline: 0;
+                font-size: 1rem;
+            }
+        }
     </style>
     @yield('styles')
 </head>
 
 <body class="antialiased overflow-x-hidden">
 
-    <div class="drawer lg:drawer-open">
+    <div class="drawer lg:drawer-open" x-data="{ sidebarCollapsed: false }"
+        x-init="sidebarCollapsed = localStorage.getItem('pos_sidebar_collapsed') === '1'"
+        :class="sidebarCollapsed ? 'sidebar-is-collapsed' : ''">
         <input id="sidebar-drawer" type="checkbox" class="drawer-toggle" />
 
         <!-- Drawer Content (Navbar + Main Content) -->
@@ -92,6 +170,13 @@
                     <label for="sidebar-drawer" aria-label="open sidebar" class="btn btn-square btn-ghost">
                         <i class="fa-solid fa-bars text-lg"></i>
                     </label>
+                </div>
+                <div class="hidden lg:flex flex-none">
+                    <button type="button" class="btn btn-square btn-ghost" @click="sidebarCollapsed = !sidebarCollapsed; localStorage.setItem('pos_sidebar_collapsed', sidebarCollapsed ? '1' : '0')"
+                        :aria-label="sidebarCollapsed ? 'Buka sidebar' : 'Kecilkan sidebar'"
+                        :title="sidebarCollapsed ? 'Buka sidebar' : 'Kecilkan sidebar'">
+                        <i class="fa-solid text-lg" :class="sidebarCollapsed ? 'fa-chevron-right' : 'fa-chevron-left'"></i>
+                    </button>
                 </div>
                 <div class="flex-1 px-2 mx-2">
                     <h1 class="text-lg font-bold text-base-content">@yield('page_title', 'POS Klinik Kecantikan')</h1>
@@ -120,7 +205,7 @@
                         $lowStockProducts = \App\Models\Product::where('stock', '<=', 5)->where('type', 'product')->get();
                         $lowStockCount = $lowStockProducts->count();
                     @endphp
-                    <div class="dropdown dropdown-end">
+                    <div class="dropdown dropdown-end notification-dropdown">
                         <div tabindex="0" role="button" class="btn btn-ghost btn-circle">
                             <div class="indicator">
                                 <i class="fa-solid fa-bell text-xl"></i>
@@ -129,7 +214,7 @@
                                 @endif
                             </div>
                         </div>
-                        <div tabindex="0" class="mt-3 z-[1] card card-compact dropdown-content w-80 bg-base-100 shadow border border-base-200">
+                        <div tabindex="0" class="notification-panel mt-3 z-[1] card card-compact dropdown-content w-80 bg-base-100 shadow border border-base-200">
                             <div class="card-body p-4">
                                 <h3 class="font-extrabold text-base border-b border-base-200 pb-2">Notifikasi</h3>
                                 @if($lowStockCount > 0)
@@ -260,30 +345,34 @@
         <div class="drawer-side z-40">
             <label for="sidebar-drawer" aria-label="close sidebar" class="drawer-overlay"></label>
 
-            <div class="w-72 h-dvh max-h-dvh bg-base-100 text-base-content border-r border-base-200 flex flex-col">
+            <div class="sidebar-panel w-72 h-dvh max-h-dvh bg-base-100 text-base-content border-r border-base-200 flex flex-col">
 
                 <!-- Brand Header -->
                 @php
                     $sidebarLogo = \App\Models\Setting::get('clinic_logo', '');
                     $sidebarClinicName = \App\Models\Setting::get('clinic_name', 'KLINIK KECANTIKAN');
                 @endphp
-                <div class="flex-none flex items-center h-16 px-6 bg-primary/10 border-b border-base-200">
+                <div class="sidebar-brand flex-none flex items-center h-16 px-6 bg-primary/10 border-b border-base-200">
                     @if($sidebarLogo)
                         <img src="{{ asset($sidebarLogo) }}" alt="Logo"
-                            class="w-8 h-8 rounded-lg object-cover shadow-lg shadow-primary/30 mr-3">
+                            class="sidebar-brand-logo w-8 h-8 rounded-lg object-cover shadow-lg shadow-primary/30 mr-3">
                     @else
                         <span
-                            class="flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-primary-content font-bold shadow-lg shadow-primary/30 mr-3">
+                            class="sidebar-brand-logo flex items-center justify-center w-8 h-8 rounded-lg bg-primary text-primary-content font-bold shadow-lg shadow-primary/30 mr-3">
                             <i class="fa-solid fa-spa text-sm"></i>
                         </span>
                     @endif
-                    <span class="text-sm font-bold leading-tight text-base-content truncate">
+                    <span class="sidebar-brand-name text-sm font-bold leading-tight text-base-content truncate">
                         {{ $sidebarClinicName }}
                     </span>
                 </div>
 
                 <!-- Menu Items -->
-                <ul class="menu min-h-0 overflow-y-auto p-4 w-full flex-1 gap-1">
+                <ul id="sidebar-menu" class="menu min-h-0 overflow-y-auto p-4 w-full flex-1 gap-1">
+
+                    <li class="menu-title mt-0">
+                        <span>Menu Utama</span>
+                    </li>
 
                     <li>
                         <a href="{{ route('dashboard') }}"
@@ -393,9 +482,9 @@
                         @endif
                     @endif
 
-                    @if (Auth::user()->hasAnyPermission(['inventories.view', 'reports.view']))
+                    @if (Auth::user()->hasPermission('inventories.view'))
                         <li class="menu-title mt-4">
-                            <span>Inventory & Laporan</span>
+                            <span>Inventori</span>
                         </li>
                     @endif
 
@@ -410,6 +499,10 @@
                     @endif
 
                     @if (Auth::user()->hasPermission('reports.view'))
+                        <li class="menu-title mt-4">
+                            <span>Laporan</span>
+                        </li>
+
                         <li>
                             <a href="{{ route('reports.index') }}"
                                 class="rounded-r-xl {{ Request::is('reports') || Request::is('reports/export*') ? $activeClass : $inactiveClass }}">
@@ -435,9 +528,9 @@
                         </li>
                     @endif
 
-                    @if (Auth::user()->hasAnyPermission(['users.view', 'roles.view', 'roles.manage', 'settings.view']))
+                    @if (Auth::user()->hasAnyPermission(['users.view', 'roles.view', 'roles.manage']))
                         <li class="menu-title mt-4">
-                            <span>Pengaturan</span>
+                            <span>Pengguna & Akses</span>
                         </li>
 
                         @if (Auth::user()->hasPermission('users.view'))
@@ -460,15 +553,27 @@
                         </li>
                         @endif
 
-                        @if (Auth::user()->hasAnyPermission(['settings.view', 'settings.edit']))
+                    @endif
+
+                    @if (Auth::user()->hasAnyPermission(['settings.view', 'settings.edit']))
+                        <li class="menu-title mt-4">
+                            <span>Sistem</span>
+                        </li>
+
                         <li>
                             <a href="{{ route('settings.index') }}"
-                                class="rounded-r-xl {{ Request::is('settings*') ? $activeClass : $inactiveClass }}">
+                                class="rounded-r-xl {{ Request::is('settings') ? $activeClass : $inactiveClass }}">
                                 <i class="fa-solid fa-gear w-5"></i>
                                 Pengaturan Struk
                             </a>
                         </li>
-                        @endif
+                        <li>
+                            <a href="{{ route('settings.printer') }}"
+                                class="rounded-r-xl {{ Request::is('settings/printer') ? $activeClass : $inactiveClass }}">
+                                <i class="fa-solid fa-print w-5"></i>
+                                Pengaturan Printer
+                            </a>
+                        </li>
                     @endif
 
                 </ul>
@@ -479,7 +584,7 @@
                         @csrf
                         <button type="submit" class="btn btn-error btn-outline w-full gap-2">
                             <i class="fa-solid fa-arrow-right-from-bracket"></i>
-                            Keluar
+                            <span class="sidebar-logout-label">Keluar</span>
                         </button>
                     </form>
                 </div>
@@ -578,6 +683,40 @@
                 history.pushState(null, '', location.href);
             @endif
         })();
+    </script>
+
+    <script>
+        // Keep the sidebar position when navigating between menu pages.
+        document.addEventListener('DOMContentLoaded', function() {
+            const sidebarMenu = document.getElementById('sidebar-menu');
+            if (!sidebarMenu) return;
+
+            const storageKey = 'pos_sidebar_scroll_top';
+
+            const restoreSidebarPosition = () => {
+                try {
+                    const savedPosition = parseInt(sessionStorage.getItem(storageKey) || '0', 10);
+                    if (!Number.isNaN(savedPosition)) {
+                        sidebarMenu.scrollTop = savedPosition;
+                    }
+                } catch (e) {}
+            };
+
+            const saveSidebarPosition = () => {
+                try {
+                    sessionStorage.setItem(storageKey, String(sidebarMenu.scrollTop));
+                } catch (e) {}
+            };
+
+            restoreSidebarPosition();
+            requestAnimationFrame(restoreSidebarPosition);
+            setTimeout(restoreSidebarPosition, 100);
+
+            sidebarMenu.addEventListener('scroll', saveSidebarPosition, { passive: true });
+            sidebarMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', saveSidebarPosition);
+            });
+        });
     </script>
 
     @yield('scripts')

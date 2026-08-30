@@ -4,6 +4,9 @@
 @php
     $loginLogo = \App\Models\Setting::get('clinic_logo', '');
     $loginClinicName = \App\Models\Setting::get('clinic_name', 'KLINIK KECANTIKAN');
+    $loginLogoPath = $loginLogo ? public_path($loginLogo) : public_path('images/logo.png');
+    $loginLogoUrl = $loginLogo ? asset($loginLogo) : asset('images/logo.png');
+    $loginLogoVersion = file_exists($loginLogoPath) ? filemtime($loginLogoPath) : time();
 @endphp
 
 <head>
@@ -11,7 +14,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Halaman masuk sistem POS Klinik Kecantikan.">
     <title>Masuk - {{ $loginClinicName }}</title>
-    <link rel="icon" type="image/png" href="{{ $loginLogo ? asset($loginLogo) : asset('images/logo.png') }}">
+    <link rel="icon" href="{{ $loginLogoUrl }}?v={{ $loginLogoVersion }}">
     <meta name="theme-color" content="#10b981">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -51,7 +51,10 @@ class POSController extends Controller
             'address' => Setting::get('clinic_address', ''),
             'phone' => Setting::get('clinic_phone', ''),
             'logo' => Setting::get('clinic_logo', ''),
+            'header' => Setting::get('receipt_header', ''),
             'footer' => Setting::get('clinic_footer', 'Barang yang dibeli tidak dapat ditukar.'),
+            'showLogo' => Setting::get('show_logo', '1') === '1',
+            'showQr' => Setting::get('show_qr', '1') === '1',
         ];
 
         return view('pos.index', compact('products', 'categories', 'customers', 'therapists', 'packages', 'promos', 'taxRate', 'taxLabel', 'clinicSettings', 'printerWidth'));

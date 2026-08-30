@@ -204,5 +204,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:settings.view,settings.edit')->group(function () {
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
         Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
+        Route::get('/settings/printer', [SettingController::class, 'printer'])->name('settings.printer');
+        Route::put('/settings/printer', [SettingController::class, 'updatePrinter'])->name('settings.printer.update');
     });
 });

@@ -117,6 +117,16 @@
         .select2-container--bootstrap-5 .select2-dropdown {
             z-index: 10000 !important;
         }
+
+        /* Keep print errors/alerts above the invoice modal. */
+        .swal2-container {
+            z-index: 10001 !important;
+        }
+
+        /* The invoice modal is above every normal application modal. */
+        .receipt-success-modal {
+            z-index: 10000 !important;
+        }
     </style>
     <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
     <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css"
@@ -866,8 +876,8 @@
         </div>
 
         <!-- Receipt Success Modal -->
-        <div class="modal" :class="{ 'modal-open': checkoutModalOpen }">
-            <div class="modal-box w-11/12 max-w-md p-0 flex flex-col bg-base-100 overflow-hidden max-h-[90vh]">
+        <div class="modal receipt-success-modal" :class="{ 'modal-open': checkoutModalOpen }">
+            <div class="modal-box relative w-11/12 max-w-md p-0 flex flex-col bg-base-100 overflow-hidden max-h-[90vh]">
                 <!-- Success Header -->
                 <div class="bg-emerald-600 px-5 py-4 text-white text-center">
                     <div class="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center mx-auto mb-2">
@@ -884,19 +894,21 @@
                     <div class="p-4 font-mono text-[10px] leading-relaxed text-gray-800">
                         <!-- Store Header -->
                         <div class="text-center mb-3">
-                            <template x-if="clinicSettings.logo">
+                            <template x-if="clinicSettings.showLogo && clinicSettings.logo">
                                 <img :src="'{{ asset('') }}' + clinicSettings.logo" alt="Logo"
                                     class="w-12 h-12 object-contain mx-auto mb-2">
                             </template>
-                            <template x-if="!clinicSettings.logo">
+                            <template x-if="clinicSettings.showLogo && !clinicSettings.logo">
                                 <div
                                     class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center mx-auto mb-2 font-bold text-sm">
-                                    <i class="fa-solid fa-spa text-xs"></i>
+                                    <span x-text="(clinicSettings.name || 'K').substring(0, 1).toUpperCase()"></span>
                                 </div>
                             </template>
                             <h3 class="text-[11px] font-extrabold text-gray-900 tracking-wide"
                                 x-text="clinicSettings.name ? clinicSettings.name.toUpperCase() : 'KLINIK KECANTIKAN'">
                             </h3>
+                            <p class="text-[9px] text-gray-500" x-show="clinicSettings.header"
+                                x-text="clinicSettings.header"></p>
                             <p class="text-[9px] text-gray-500" x-show="clinicSettings.address"
                                 x-text="clinicSettings.address"></p>
                             <p class="text-[9px] text-gray-500" x-show="clinicSettings.phone"
@@ -1035,9 +1047,11 @@
 
                         <!-- Footer -->
                         <div class="text-center space-y-1">
-                            <div class="w-10 h-10 border border-gray-300 rounded flex items-center justify-center mx-auto">
-                                <i class="fa-solid fa-qrcode text-2xl text-gray-800"></i>
-                            </div>
+                            <template x-if="clinicSettings.showQr">
+                                <div class="w-10 h-10 border border-gray-300 rounded flex items-center justify-center mx-auto">
+                                    <i class="fa-solid fa-qrcode text-2xl text-gray-800"></i>
+                                </div>
+                            </template>
                             <p class="text-[9px] font-bold uppercase tracking-widest text-gray-900 mt-1">Terima Kasih</p>
                             <p class="text-[8px] text-gray-500"
                                 x-text="clinicSettings.footer || 'Barang yang dibeli tidak dapat ditukar.'"></p>
@@ -1051,8 +1065,8 @@
                         <button type="button" @click="printReceipt()" class="btn btn-primary flex-1 gap-2">
                             <i class="fa-solid fa-print"></i> Cetak Struk
                         </button>
-                        <button type="button" @click="printBluetooth()" class="btn btn-info flex-1 gap-2">
-                            <i class="fa-brands fa-bluetooth-b"></i> Bluetooth
+                        <button type="button" @click="reprintBluetooth()" :disabled="isAutoPrinting" class="btn btn-info flex-1 gap-2">
+                            <i class="fa-brands fa-bluetooth-b"></i> Cetak Ulang
                         </button>
                     </div>
                     <div class="flex gap-3">
@@ -1063,8 +1077,14 @@
                             <i class="fa-solid fa-plus"></i> Transaksi Baru
                         </button>
                     </div>
-                    <p class="text-[10px] text-base-content/50 text-center"
-                        x-text="btPrinterStatus"></p>
+                </div>
+
+                <div x-show="isAutoPrinting" x-cloak class="absolute inset-0 z-10 flex items-center justify-center bg-base-100/90 backdrop-blur-sm">
+                    <div class="text-center">
+                        <span class="loading loading-spinner loading-lg text-primary"></span>
+                        <p class="mt-3 text-sm font-bold text-base-content">Mencetak struk...</p>
+                        <p class="mt-1 text-xs text-base-content/60">Mohon tunggu sebentar</p>
+                    </div>
                 </div>
             </div>
             <form method="dialog" class="modal-backdrop">
@@ -1280,7 +1300,6 @@
                 taxLabel: '{{ $taxLabel }}',
                 clinicSettings: @json($clinicSettings),
                 printerWidth: {{ $printerWidth }},
-                btPrinterStatus: '',
                 paymentMethod: 'Cash',
                 paidAmount: 0,
 
@@ -1309,6 +1328,7 @@
                 lastTransaction: null,
                 lastTransactionDiscount: 0,
                 receiptItems: [],
+                isAutoPrinting: false,
 
                 // Therapist selection modal
                 therapistModalOpen: false,
@@ -1347,9 +1367,6 @@
                         } else {
                             this.autoSetPaidAmount();
                         }
-                    });
-                    this.$watch('checkoutModalOpen', (val) => {
-                        if (val) this.updateBtPrinterStatus();
                     });
                 },
 
@@ -2156,15 +2173,9 @@
                                 this.receiptItems = [...this.cart];
                                 this.products = this.products.filter(p => p.stock > 0);
                                 this.paymentModalOpen = false;
-                                Swal.fire({
-                                    title: 'Pembayaran Berhasil!',
-                                    text: `Invoice ${res.body.transaction.invoice_number} berhasil dibuat.`,
-                                    icon: 'success',
-                                    confirmButtonColor: '#10b981',
-                                    timer: 2000,
-                                    timerProgressBar: true
-                                }).then(() => {
+                                this.$nextTick(() => {
                                     this.checkoutModalOpen = true;
+                                    this.autoPrintReceipt();
                                 });
                             } else {
                                 Swal.fire({
@@ -2227,6 +2238,7 @@
                         clinicName: this.clinicSettings.name || 'KLINIK KECANTIKAN',
                         clinicAddress: this.clinicSettings.address || '',
                         clinicPhone: this.clinicSettings.phone || '',
+                        clinicHeader: this.clinicSettings.header || '',
                         clinicFooter: this.clinicSettings.footer || 'Barang yang dibeli tidak dapat ditukar.',
                         width: this.printerWidth || 80,
                         invoice: t.invoice_number || '',
@@ -2261,74 +2273,82 @@
                     };
                 },
 
-                updateBtPrinterStatus() {
-                    const st = window.BTPrinter.status();
-                    if (st.connected && st.name) {
-                        this.btPrinterStatus = 'Printer Bluetooth terhubung: ' + st.name;
-                    } else if (st.name) {
-                        this.btPrinterStatus = 'Cetak Bluetooth (terakhir: ' + st.name + ')';
-                    } else {
-                        this.btPrinterStatus = '';
+                async autoPrintReceipt() {
+                    this.isAutoPrinting = true;
+
+                    try {
+                        if (typeof window.BTPrinter === 'undefined') {
+                            throw new Error('Modul printer belum dimuat.');
+                        }
+                        if (!window.BTPrinter.isSupported()) {
+                            throw new Error('Web Bluetooth tidak tersedia di browser ini.');
+                        }
+
+                        await window.BTPrinter.print(this.buildReceiptData(), { savedOnly: true });
+                    } catch (err) {
+                        let message = 'Terjadi kesalahan saat mencetak.';
+                        if (err && err.message === 'device_not_found') {
+                            message = 'Printer belum terhubung atau belum dipilih di Pengaturan Printer.';
+                        } else if (err && err.message === 'no_write_char') {
+                            message = 'Printer terhubung, tetapi tidak mendukung layanan cetak yang diperlukan.';
+                        } else if (err && err.message === 'not_supported') {
+                            message = 'Web Bluetooth tidak tersedia di browser ini.';
+                        } else if (err && err.message) {
+                            message = err.message;
+                        }
+                        Swal.fire({
+                            title: 'Cetak Otomatis Gagal',
+                            text: 'Pembayaran berhasil, tetapi struk belum tercetak. ' + message + ' Setelah ditutup, Anda dapat mencetak manual.',
+                            icon: 'error',
+                            confirmButtonColor: '#10b981',
+                            confirmButtonText: 'Tutup'
+                        });
+                    } finally {
+                        this.isAutoPrinting = false;
                     }
                 },
 
-                printBluetooth() {
-                    if (typeof window.BTPrinter === 'undefined') {
-                        Swal.fire({
-                            title: 'Modul belum dimuat',
-                            text: 'Muat ulang halaman lalu coba lagi.',
-                            icon: 'error',
-                            confirmButtonColor: '#ef4444'
-                        });
-                        return;
-                    }
-                    if (!window.BTPrinter.isSupported()) {
-                        Swal.fire({
-                            title: 'Web Bluetooth Tidak Tersedia',
-                            html: 'Gunakan <b>Chrome/Edge</b> (PC atau Android) dengan koneksi <b>HTTPS</b> atau <b>localhost</b>.<br>Halaman diakses via <b>http://IP-LAN</b> tidak mendukung.',
-                            icon: 'warning',
-                            confirmButtonColor: '#ef4444'
-                        });
-                        return;
-                    }
-                    const data = this.buildReceiptData();
-                    Swal.fire({
-                        title: 'Menyiapkan Cetak...',
-                        html: '<p class="text-sm">Pilih printer thermal Anda pada dialog Bluetooth.</p><p class="text-xs mt-2 text-base-content/60">Jika printer tidak muncul, pastikan printer menyala & masuk mode Bluetooth.</p>',
-                        showConfirmButton: false,
-                        allowOutsideClick: false,
-                        didOpen: () => {
-                            window.BTPrinter.print(data)
-                                .then(() => {
-                                    this.updateBtPrinterStatus();
-                                    Swal.fire({
-                                        title: 'Berhasil!',
-                                        text: 'Struk dikirim ke printer Bluetooth.',
-                                        icon: 'success',
-                                        timer: 1500,
-                                        showConfirmButton: false
-                                    });
-                                })
-                                .catch(err => {
-                                    let text = 'Terjadi kesalahan saat mencetak.';
-                                    if (err && err.message === 'not_supported') {
-                                        text = 'Browser tidak mendukung Web Bluetooth.';
-                                    } else if (err && err.message === 'no_write_char') {
-                                        text = 'Printer terhubung namun tidak ditemukan layanan cetak yang kompatibel.';
-                                    } else if (err && err.name === 'NotFoundError') {
-                                        text = 'Tidak ada printer yang dipilih.';
-                                    } else if (err && err.message && (err.message.includes('No adapter') || err.message.includes('adapter'))) {
-                                        text = 'Bluetooth perangkat tidak aktif. Nyalakan Bluetooth terlebih dahulu.';
-                                    }
-                                    Swal.fire({
-                                        title: 'Cetak Gagal',
-                                        text,
-                                        icon: 'error',
-                                        confirmButtonColor: '#ef4444'
-                                    });
-                                });
+                async reprintBluetooth() {
+                    if (this.isAutoPrinting || !this.lastTransaction) return;
+                    this.isAutoPrinting = true;
+
+                    try {
+                        if (typeof window.BTPrinter === 'undefined') {
+                            throw new Error('Modul printer belum dimuat.');
                         }
-                    });
+                        if (!window.BTPrinter.isSupported()) {
+                            throw new Error('Web Bluetooth tidak tersedia di browser ini.');
+                        }
+
+                        await window.BTPrinter.print(this.buildReceiptData(), { savedOnly: true });
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'success',
+                            title: 'Cetak ulang berhasil',
+                            showConfirmButton: false,
+                            timer: 1500
+                        });
+                    } catch (err) {
+                        let message = 'Printer belum terhubung atau belum dipilih di Pengaturan Printer.';
+                        if (err && err.message === 'no_write_char') {
+                            message = 'Printer terhubung, tetapi tidak mendukung layanan cetak yang diperlukan.';
+                        } else if (err && err.message === 'not_supported') {
+                            message = 'Web Bluetooth tidak tersedia di browser ini.';
+                        } else if (err && err.message && err.message !== 'device_not_found') {
+                            message = err.message;
+                        }
+
+                        Swal.fire({
+                            title: 'Cetak Ulang Gagal',
+                            text: message + ' Setelah ditutup, Anda dapat mencetak manual.',
+                            icon: 'error',
+                            confirmButtonColor: '#10b981',
+                            confirmButtonText: 'Tutup'
+                        });
+                    } finally {
+                        this.isAutoPrinting = false;
+                    }
                 },
 
                 downloadReceiptPdf() {

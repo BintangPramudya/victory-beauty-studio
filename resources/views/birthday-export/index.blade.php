@@ -13,7 +13,7 @@
                 <p class="text-sm text-base-content/60">Filter pelanggan berdasarkan bulan ulang tahun dan export ke Excel atau CSV.</p>
 
                 <form action="{{ route('birthday.export') }}" method="GET" class="mt-4">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                         <div class="form-control">
                             <label class="label">
                                 <span class="label-text font-bold">Bulan</span>
@@ -41,9 +41,6 @@
                             </select>
                         </div>
                         <div class="form-control">
-                            <label class="label">
-                                <span class="label-text font-bold">&nbsp;</span>
-                            </label>
                             <button type="submit" class="btn btn-primary">
                                 <i class="fa-solid fa-download"></i> Export
                             </button>
