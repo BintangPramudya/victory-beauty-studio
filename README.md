@@ -108,7 +108,7 @@ npm run build
 php artisan serve
 ```
 
-Aplikasi dapat diakses di `http://localhost:8000` atau `http://127.0.0.1:8000/`
+Aplikasi dapat diakses di `http://localhost:8000` atau `http://127.0.0.1:8000`
 
 
 ## Akun Default
