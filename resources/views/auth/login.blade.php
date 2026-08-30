@@ -571,7 +571,7 @@
             </div>
 
             <p class="login-card-footer fade-in" style="animation-delay: 240ms;">
-                &copy; {{ date('Y') }} {{ strtoupper($loginClinicName) }} &middot; Point of Sale
+                &copy; {{ date('Y') }} {{ strtoupper($loginClinicName) }} &middot; Point of Sale & Supply Chain
             </p>
 
         </div>
