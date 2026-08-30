@@ -108,15 +108,8 @@ npm run build
 php artisan serve
 ```
 
-Aplikasi dapat diakses di `http://localhost:8000`
+Aplikasi dapat diakses di `http://localhost:8000` atau `http://127.0.0.1:8000/`
 
-### Menjalankan Mode Development (semua layanan sekaligus)
-
-```bash
-composer dev
-```
-
-Perintah ini menjalankan artisan serve, queue worker, logs, dan Vite dev server secara bersamaan.
 
 ## Akun Default
 
