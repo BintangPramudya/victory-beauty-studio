@@ -1,43 +1,47 @@
-# KlinikKu — Sistem POS Klinik Kecantikan
+# Vicroty Beauty Studio - Sistem POS dan Supply Chain Klinik Kecantikan
 
 Sistem Point-of-Sale berbasis web yang dirancang khusus untuk operasional klinik kecantikan. Mengelola transaksi kasir, inventori produk, supply chain, hingga pelaporan keuangan dalam satu platform terintegrasi.
 
 ## Anggota Tim
 
-| Nama | Peran |
-|------|-------|
+
+| Nama                          | Peran               |
+| ----------------------------- | ------------------- |
 | Bintang Pramudya Panjie Purna | Fullstack Developer |
-| Alifa Nurfatwa Tsabita | Penulis Proposal |
+| Alifa Nurfatwa Tsabita        | Penulis Proposal    |
+
 
 ## Tech Stack
 
-| Komponen | Teknologi |
-|----------|-----------|
-| Backend | Laravel 12, PHP 8.2 |
-| Database | MySQL |
-| Frontend | Tailwind CSS 4, DaisyUI 5, Alpine.js |
-| Chart | Chart.js |
-| Build Tool | Vite 7 |
-| PDF Generator | DomPDF |
-| Excel Export | PhpSpreadsheet |
-| Font | Google Fonts — Outfit |
+
+| Komponen      | Teknologi                            |
+| ------------- | ------------------------------------ |
+| Backend       | Laravel 12, PHP 8.2                  |
+| Database      | MySQL                                |
+| Frontend      | Tailwind CSS 4, DaisyUI 5, Alpine.js |
+| Chart         | Chart.js                             |
+| Build Tool    | Vite 7                               |
+| PDF Generator | DomPDF                               |
+| Excel Export  | PhpSpreadsheet                       |
+| Font          | Google Fonts — Outfit                |
+
 
 ## Fitur Utama
 
 ### 1. Point of Sale (POS)
 
 - **Session Kasir** — Sistem buka/tutup kasir dengan pencatatan modal awal dan perhitungan otomatis closing amount
-- **Produk & Paket** — Pilih produk fisik, treatment/jasa, atau paket bundling dengan kustomisasi item per transaksi
+- **Produk &amp; Paket** — Pilih produk fisik, treatment/jasa, atau paket bundling dengan kustomisasi item per transaksi
 - **Item Manual** — Tambahkan item di luar katalog dengan nama dan harga bebas
 - **Assign Terapis** — Hubungkan satu atau lebih terapis per item transaksi
 - **Multi Pembayaran** — Cash, QRIS, Kartu Debit, E-Wallet
 - **Down Payment (DP)** — Pembayaran parsial dengan pelacakan sisa tagihan
-- **Promo & Diskon** — Tiga tipe promo: minimal pembelian, per produk, per pakon. Diskon persentase (dengan cap maksimal) atau nominal tetap
+- **Promo &amp; Diskon** — Tiga tipe promo: minimal pembelian, per produk, per pakon. Diskon persentase (dengan cap maksimal) atau nominal tetap
 - **Poin Loyalitas** — Otomatis 1 poin setiap Rp10.000 untuk pelanggan terdaftar
 - **Cetak Struk Bluetooth** — Cetak langsung ke printer thermal 58mm/80mm via Web Bluetooth API, tanpa plugin
 - **Struk PDF** — Generasi struk PDF untuk pencetakan atau pengiriman digital
 
-### 2. Manajemen Produk & Inventori
+### 2. Manajemen Produk &amp; Inventori
 
 - **Dua Tipe Produk** — Produk fisik (dengan stok) dan treatment/jasa (tanpa stok)
 - **Kategori** — Pengelompokan produk dengan pengaturan persen komisi per kategori
@@ -52,7 +56,7 @@ Sistem Point-of-Sale berbasis web yang dirancang khusus untuk operasional klinik
 - **Export PO** — Cetak purchase order dalam format PDF
 - **Alert Stok Menipis** — Tautan otomatis dari produk stok rendah ke form PO baru
 
-### 4. Pelaporan & Analitik
+### 4. Pelaporan &amp; Analitik
 
 - **Dashboard** — KPI harian (total penjualan, jumlah transaksi, produk, stok menipis), grafik penjualan 7 hari, grafik kategori, produk terlaris
 - **Laporan Transaksi** — Filter berdasarkan rentang tanggal, metode bayar, kategori, dan terapis
@@ -61,19 +65,19 @@ Sistem Point-of-Sale berbasis web yang dirancang khusus untuk operasional klinik
 - **Laporan Sesi Kasir** — Detail setiap sesi kasir beserta transaksi yang tercatat
 - **Export Ulang Tahun** — Data ulang tahun pelanggan per bulan untuk keperluan promosi
 
-### 5. Manajemen Pengguna & Akses
+### 5. Manajemen Pengguna &amp; Akses
 
 - **RBAC Custom** — Sistem Role-Based Access Control yang dibangun dari nol
-- **4 Role** — Admin (akses penuh), Kasir (POS & laporan), Stok (inventori & master data), Manager (lihat laporan)
+- **4 Role** — Admin (akses penuh), Kasir (POS &amp; laporan), Stok (inventori &amp; master data), Manager (lihat laporan)
 - **46 Permission** — Terkelompok dalam 12 grup: pos, produk, kategori, pelanggan, inventori, promo, paket, terapis, laporan, pengguna, rbac, pengaturan, supply chain
 
-## Instalasi & Menjalankan Aplikasi
+## Instalasi &amp; Menjalankan Aplikasi
 
 ### Prasyarat
 
-- PHP >= 8.2
+- PHP &gt;= 8.2
 - Composer
-- Node.js & npm
+- Node.js &amp; npm
 - MySQL
 
 ### Langkah Instalasi
@@ -116,26 +120,29 @@ Perintah ini menjalankan artisan serve, queue worker, logs, dan Vite dev server 
 
 ## Akun Default
 
-| Email | Password | Role |
-|-------|----------|------|
-| admin@klinik.com | password | Admin |
-| kasir@klinik.com | password | Kasir |
-| manager@klinik.com | password | Manager |
-| stok@klinik.com | password | Stok |
+
+| Email                                           | Password | Role    |
+| ----------------------------------------------- | -------- | ------- |
+| [admin@klinik.com](mailto:admin@klinik.com)     | password | Admin   |
+| [kasir@klinik.com](mailto:kasir@klinik.com)     | password | Kasir   |
+| [manager@klinik.com](mailto:manager@klinik.com) | password | Manager |
+| [stok@klinik.com](mailto:stok@klinik.com)       | password | Stok    |
+
 
 ## Struktur Database
 
 Aplikasi ini menggunakan 20+ tabel relasional mencakup:
 
-- **users, roles, permissions, role_permission** — Sistem autentikasi & otorisasi
+- **users, roles, permissions, role_permission** — Sistem autentikasi &amp; otorisasi
 - **products, categories** — Master data produk
 - **customers** — Data pelanggan dengan poin loyalitas
 - **therapists** — Data terapis
 - **packages, package_products** — Paket bundling produk
-- **promos** — Konfigurasi promo & diskon
+- **promos** — Konfigurasi promo &amp; diskon
 - **transactions, transaction_items, transaction_packages** — Transaksi penjualan
-- **transaction_item_therapist** — Relasi many-to-many terapis & item transaksi
+- **transaction_item_therapist** — Relasi many-to-many terapis &amp; item transaksi
 - **cashier_sessions** — Sesi kasir
 - **inventories** — Log perubahan stok
 - **suppliers, purchase_orders, purchase_order_items** — Supply chain
 - **settings** — Pengaturan sistem (nama klinik, logo, pajak, lebar printer)
+
