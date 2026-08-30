@@ -255,12 +255,18 @@ class PurchaseOrderController extends Controller
                 ->with('error', 'PO dengan status "' . $order->status . '" tidak dapat menerima barang.');
         }
 
-        return view('purchase-orders.receive', compact('order'));
+        $pendingReceipts = Inventory::whereIn('purchase_order_item_id', $order->items->pluck('id'))
+            ->where('status', 'pending')
+            ->select('purchase_order_item_id', DB::raw('SUM(quantity) as pending_quantity'))
+            ->groupBy('purchase_order_item_id')
+            ->pluck('pending_quantity', 'purchase_order_item_id');
+
+        return view('purchase-orders.receive', compact('order', 'pendingReceipts'));
     }
 
     public function receiveStore(Request $request, $id)
     {
-        $order = PurchaseOrder::with('items')->findOrFail($id);
+        $order = PurchaseOrder::with(['items.product', 'supplier'])->findOrFail($id);
 
         if (!in_array($order->status, ['ordered', 'partial'])) {
             return redirect()->back()->with('error', 'PO ini tidak dapat menerima barang.');
@@ -275,47 +281,61 @@ class PurchaseOrderController extends Controller
         ]);
 
         try {
-            DB::transaction(function () use ($request, $order) {
+            $user = auth()->user();
+            $requiresApproval = !$user->isAdmin();
+
+            DB::transaction(function () use ($request, $order, $requiresApproval, $user) {
+                $lockedOrder = PurchaseOrder::with(['items.product', 'supplier'])
+                    ->lockForUpdate()
+                    ->findOrFail($order->id);
                 $allReceived = true;
                 $hasReceiving = false;
 
-                foreach ($order->items as $item) {
+                foreach ($lockedOrder->items as $item) {
                     $receiveQty = (int) ($request->items[$item->id]['receive_qty'] ?? 0);
 
                     if ($receiveQty < 0) {
                         throw new \Exception("Quantity penerimaan tidak boleh negatif.");
                     }
 
-                    $newReceived = $item->received_quantity + $receiveQty;
+                    $pendingQuantity = (int) Inventory::where('purchase_order_item_id', $item->id)
+                        ->where('status', 'pending')
+                        ->sum('quantity');
+                    $remainingQuantity = $item->quantity - $item->received_quantity - $pendingQuantity;
 
-                    if ($newReceived > $item->quantity) {
+                    if ($receiveQty > $remainingQuantity) {
                         throw new \Exception(
                             "Total penerimaan produk {$item->product->name} melebihi quantity PO. " .
-                            "PO: {$item->quantity}, Sudah diterima: {$item->received_quantity}, Mau diterima: {$receiveQty}"
+                            "PO: {$item->quantity}, Sudah diterima: {$item->received_quantity}, " .
+                            "Menunggu approval: {$pendingQuantity}, Mau diterima: {$receiveQty}"
                         );
                     }
 
                     if ($receiveQty > 0) {
                         $hasReceiving = true;
 
-                        $item->received_quantity = $newReceived;
-                        $item->save();
-
                         $product = Product::lockForUpdate()->findOrFail($item->product_id);
-                        $product->stock += $receiveQty;
-                        $product->save();
+
+                        if (!$requiresApproval) {
+                            $item->received_quantity += $receiveQty;
+                            $item->save();
+                            $product->stock += $receiveQty;
+                            $product->save();
+                        }
 
                         Inventory::create([
                             'product_id' => $product->id,
+                            'purchase_order_id' => $lockedOrder->id,
+                            'purchase_order_item_id' => $item->id,
                             'type' => 'in',
                             'quantity' => $receiveQty,
-                            'note' => 'Penerimaan dari PO: ' . $order->po_number . ' (' . $order->supplier->name . ')',
-                            'status' => 'approved',
-                            'approved_by' => auth()->id(),
+                            'note' => 'Penerimaan dari PO: ' . $lockedOrder->po_number . ' (' . $lockedOrder->supplier->name . ')',
+                            'status' => $requiresApproval ? 'pending' : 'approved',
+                            'approved_by' => $requiresApproval ? null : $user->id,
                         ]);
                     }
 
-                    if ($item->received_quantity < $item->quantity) {
+                    if ($item->received_quantity + $pendingQuantity + $receiveQty < $item->quantity) {
                         $allReceived = false;
                     }
                 }
@@ -324,16 +344,17 @@ class PurchaseOrderController extends Controller
                     throw new \Exception("Minimal 1 produk harus diterima.");
                 }
 
-                if ($allReceived) {
-                    $order->status = 'received';
-                } else {
-                    $order->status = 'partial';
+                if (!$requiresApproval) {
+                    $lockedOrder->status = $allReceived ? 'received' : 'partial';
+                    $lockedOrder->save();
                 }
-
-                $order->save();
             });
 
-            return redirect()->route('purchase-orders.show', $id)->with('success', 'Barang berhasil diterima! Stok sudah diperbarui.');
+            $message = $requiresApproval
+                ? 'Penerimaan barang berhasil dicatat dan menunggu persetujuan Admin di Stok Log. Stok belum diperbarui.'
+                : 'Barang berhasil diterima! Stok sudah diperbarui.';
+
+            return redirect()->route('purchase-orders.show', $id)->with('success', $message);
 
         } catch (\Exception $e) {
             return redirect()->back()->withInput()->with('error', $e->getMessage());

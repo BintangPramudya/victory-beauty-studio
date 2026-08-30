@@ -8,39 +8,47 @@
         <div class="flex justify-between items-center">
             <a href="{{ route('purchase-orders.index') }}" class="btn btn-outline btn-sm">
                 <i class="fa-solid fa-arrow-left"></i> Kembali
-            </a>
+                </a>
             <div class="flex gap-2">
                 <a href="{{ route('purchase-orders.pdf', $order->id) }}" class="btn btn-secondary btn-sm" target="_blank">
                     <i class="fa-solid fa-print"></i> Cetak PDF
                 </a>
                 @if ($order->status === 'draft')
-                    <a href="{{ route('purchase-orders.edit', $order->id) }}" class="btn btn-info btn-sm">
-                        <i class="fa-solid fa-pen-to-square"></i> Edit
-                    </a>
-                    <form action="{{ route('purchase-orders.place-order', $order->id) }}" method="POST" id="place-order-form" class="inline">
-                        @csrf
-                        <button type="button" class="btn btn-success btn-sm" onclick="document.getElementById('modal-place-order').showModal()">
-                            <i class="fa-solid fa-paper-plane"></i> Pesan ke Supplier
-                        </button>
-                    </form>
-                    <form action="{{ route('purchase-orders.destroy', $order->id) }}" method="POST" id="delete-order-form" class="inline">
-                        @csrf @method('DELETE')
-                        <button type="button" class="btn btn-error btn-sm" onclick="document.getElementById('modal-delete-order').showModal()">
-                            <i class="fa-solid fa-trash-can"></i> Hapus
-                        </button>
-                    </form>
+                    @if (Auth::user()->hasPermission('purchases.edit'))
+                        <a href="{{ route('purchase-orders.edit', $order->id) }}" class="btn btn-info btn-sm">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                        </a>
+                        <form action="{{ route('purchase-orders.place-order', $order->id) }}" method="POST" id="place-order-form" class="inline">
+                            @csrf
+                            <button type="button" class="btn btn-success btn-sm" onclick="document.getElementById('modal-place-order').showModal()">
+                                <i class="fa-solid fa-paper-plane"></i> Pesan ke Supplier
+                            </button>
+                        </form>
+                    @endif
+                    @if (Auth::user()->hasPermission('purchases.delete'))
+                        <form action="{{ route('purchase-orders.destroy', $order->id) }}" method="POST" id="delete-order-form" class="inline">
+                            @csrf @method('DELETE')
+                            <button type="button" class="btn btn-error btn-sm" onclick="document.getElementById('modal-delete-order').showModal()">
+                                <i class="fa-solid fa-trash-can"></i> Hapus
+                            </button>
+                        </form>
+                    @endif
                 @endif
 
                 @if (in_array($order->status, ['ordered', 'partial']))
-                    <a href="{{ route('purchase-orders.receive', $order->id) }}" class="btn btn-success btn-sm">
-                        <i class="fa-solid fa-truck-loading"></i> Terima Barang
-                    </a>
-                    <form action="{{ route('purchase-orders.cancel', $order->id) }}" method="POST" id="cancel-order-form" class="inline">
-                        @csrf
-                        <button type="button" class="btn btn-error btn-sm" onclick="document.getElementById('modal-cancel-order').showModal()">
-                            <i class="fa-solid fa-ban"></i> Batalkan PO
-                        </button>
-                    </form>
+                    @if (Auth::user()->hasPermission('purchases.receive'))
+                        <a href="{{ route('purchase-orders.receive', $order->id) }}" class="btn btn-success btn-sm">
+                            <i class="fa-solid fa-truck-loading"></i> Terima Barang
+                        </a>
+                    @endif
+                    @if (Auth::user()->hasPermission('purchases.edit'))
+                        <form action="{{ route('purchase-orders.cancel', $order->id) }}" method="POST" id="cancel-order-form" class="inline">
+                            @csrf
+                            <button type="button" class="btn btn-error btn-sm" onclick="document.getElementById('modal-cancel-order').showModal()">
+                                <i class="fa-solid fa-ban"></i> Batalkan PO
+                            </button>
+                        </form>
+                    @endif
                 @endif
 
                 @if ($order->status === 'received')

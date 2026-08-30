@@ -33,9 +33,11 @@
                     <h3 class="card-title text-base-content">Promo & Diskon</h3>
                     <p class="text-sm text-base-content/60">Kelola promosi: Minimal Pembelian, Promo Produk, Promo Paket.</p>
                 </div>
-                <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
-                    <i class="fa-solid fa-plus"></i> Tambah Promo
-                </button>
+                @if (Auth::user()->hasPermission('promos.create'))
+                    <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
+                        <i class="fa-solid fa-plus"></i> Tambah Promo
+                    </button>
+                @endif
             </div>
         </div>
 
@@ -52,7 +54,9 @@
                                 <th>Periode</th>
                                 <th>Stackable</th>
                                 <th>Status</th>
-                                <th class="text-right">Aksi</th>
+                                @if (Auth::user()->hasAnyPermission(['promos.edit', 'promos.delete']))
+                                    <th class="text-right">Aksi</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -136,22 +140,28 @@
                                             <span class="badge badge-error">Nonaktif</span>
                                         @endif
                                     </td>
-                                    <td data-label="Aksi" class="text-right space-x-1">
-                                        <button type="button" data-promo="{{ json_encode($promo) }}"
-                                            onclick="window.openPromoEditModal(JSON.parse(this.getAttribute('data-promo')))"
-                                            class="btn btn-info btn-sm btn-square" title="Edit">
-                                            <i class="fa-solid fa-pen-to-square"></i>
-                                        </button>
-                                        <button type="button" onclick="submitDeletePromo({{ $promo->id }})"
-                                            class="btn btn-error btn-sm btn-square" title="Hapus">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
+                                    @if (Auth::user()->hasAnyPermission(['promos.edit', 'promos.delete']))
+                                        <td data-label="Aksi" class="text-right space-x-1">
+                                        @if (Auth::user()->hasPermission('promos.edit'))
+                                            <button type="button" data-promo="{{ json_encode($promo) }}"
+                                                onclick="window.openPromoEditModal(JSON.parse(this.getAttribute('data-promo')))"
+                                                class="btn btn-info btn-sm btn-square" title="Edit">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
+                                        @endif
+                                        @if (Auth::user()->hasPermission('promos.delete'))
+                                            <button type="button" onclick="submitDeletePromo({{ $promo->id }})"
+                                                class="btn btn-error btn-sm btn-square" title="Hapus">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        @endif
                                         <form action="{{ route('promos.destroy', $promo->id) }}" method="POST"
                                             id="delete-form-{{ $promo->id }}" class="hidden">
                                             @csrf
                                             @method('DELETE')
                                         </form>
-                                    </td>
+                                        </td>
+                                    @endif
                                 </tr>
                             @empty
                                 <tr>

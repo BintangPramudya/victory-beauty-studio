@@ -13,9 +13,11 @@
                     <p class="text-sm text-base-content/60 mt-1">Kelola data SKU, barcode, stok, harga, dan kategori produk
                         bisnis Anda.</p>
                 </div>
-                <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
-                    <i class="fa-solid fa-plus"></i> Tambah Produk
-                </button>
+                @if (Auth::user()->hasPermission('products.create'))
+                    <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
+                        <i class="fa-solid fa-plus"></i> Tambah Produk
+                    </button>
+                @endif
             </div>
         </div>
 
@@ -48,7 +50,9 @@
                                 <th>Harga Beli</th>
                                 <th>Harga Jual</th>
                                 <th>Stok</th>
-                                <th class="text-right">Aksi</th>
+                                @if (Auth::user()->hasAnyPermission(['products.edit', 'products.delete']))
+                                    <th class="text-right">Aksi</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -78,18 +82,18 @@
                                     <!-- Type -->
                                     <td data-label="Tipe">
                                         @if($prod->type === 'treatment')
-                                            <div class="badge badge-secondary badge-outline font-bold text-xs">
+                                            <div class="badge badge-secondary badge-outline font-bold text-xs whitespace-nowrap">
                                                 <i class="fa-solid fa-spa mr-1"></i> Treatment
                                             </div>
                                         @else
-                                            <div class="badge badge-success badge-outline font-bold text-xs">
+                                            <div class="badge badge-success badge-outline font-bold text-xs whitespace-nowrap">
                                                 <i class="fa-solid fa-box mr-1"></i> Produk
                                             </div>
                                         @endif
                                     </td>
                                     <!-- SKU / Barcode -->
                                     <td data-label="SKU / Barcode">
-                                        <div class="badge badge-ghost badge-sm font-mono font-bold">{{ $prod->sku }}</div>
+                                        <div class="badge badge-ghost badge-sm font-mono font-bold whitespace-nowrap">{{ $prod->sku }}</div>
                                         <div class="text-[10px] text-base-content/50 block mt-1 font-mono">
                                             BC: {{ $prod->barcode ?? '-' }}
                                         </div>
@@ -99,35 +103,41 @@
                                         <span class="text-base-content/70 font-semibold">{{ $prod->category->name ?? '-' }}</span>
                                     </td>
                                     <!-- Purchase Price -->
-                                    <td data-label="Harga Beli" class="text-base-content/70 font-semibold">Rp {{ number_format($prod->purchase_price, 0, ',', '.') }}</td>
+                                    <td data-label="Harga Beli" class="text-base-content/70 font-semibold whitespace-nowrap">Rp {{ number_format($prod->purchase_price, 0, ',', '.') }}</td>
                                     <!-- Price -->
-                                    <td data-label="Harga Jual" class="text-success font-extrabold">Rp {{ number_format($prod->price, 0, ',', '.') }}</td>
+                                    <td data-label="Harga Jual" class="text-success font-extrabold whitespace-nowrap">Rp {{ number_format($prod->price, 0, ',', '.') }}</td>
                                     <!-- Stock -->
                                     <td data-label="Stok">
                                         @if($prod->type === 'treatment')
                                             <span class="text-base-content/50 text-sm">-</span>
                                         @else
-                                            <div class="badge font-bold {{ $prod->stock <= 5 ? 'badge-warning' : 'badge-success badge-outline' }}">
+                                            <div class="badge font-bold whitespace-nowrap {{ $prod->stock <= 5 ? 'badge-warning' : 'badge-success badge-outline' }}">
                                                 {{ $prod->stock }} pcs
                                             </div>
                                         @endif
                                     </td>
                                     <!-- Actions -->
-                                    <td data-label="Aksi" class="text-right space-x-1">
-                                        <button type="button" @click="openEditModal({{ Js::from($prod) }})"
-                                            class="btn btn-info btn-sm btn-square" title="Edit">
-                                            <i class="fa-solid fa-pen-to-square"></i>
-                                        </button>
-                                        <button type="button" @click="submitDelete({{ $prod->id }})"
-                                            class="btn btn-error btn-sm btn-square" title="Hapus">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
+                                    @if (Auth::user()->hasAnyPermission(['products.edit', 'products.delete']))
+                                        <td data-label="Aksi" class="text-right space-x-1">
+                                        @if (Auth::user()->hasPermission('products.edit'))
+                                            <button type="button" @click="openEditModal({{ Js::from($prod) }})"
+                                                class="btn btn-info btn-sm btn-square" title="Edit">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
+                                        @endif
+                                        @if (Auth::user()->hasPermission('products.delete'))
+                                            <button type="button" @click="submitDelete({{ $prod->id }})"
+                                                class="btn btn-error btn-sm btn-square" title="Hapus">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        @endif
                                         <form action="{{ route('products.destroy', $prod->id) }}" method="POST"
                                             id="delete-form-{{ $prod->id }}" class="hidden">
                                             @csrf
                                             @method('DELETE')
                                         </form>
-                                    </td>
+                                        </td>
+                                    @endif
                                 </tr>
                             @endforeach
                         </tbody>

@@ -11,9 +11,11 @@
                 <h3 class="card-title text-base-content">Daftar Purchase Order</h3>
                 <p class="text-sm text-base-content/60 mt-1">Kelola pemesanan pembelian barang ke supplier.</p>
             </div>
-            <a href="{{ route('purchase-orders.create') }}" class="btn btn-primary shadow-sm">
-                <i class="fa-solid fa-plus"></i> Buat PO Baru
-            </a>
+            @if (Auth::user()->hasPermission('purchases.create'))
+                <a href="{{ route('purchase-orders.create') }}" class="btn btn-primary shadow-sm">
+                    <i class="fa-solid fa-plus"></i> Buat PO Baru
+                </a>
+            @endif
         </div>
     </div>
 
@@ -93,7 +95,7 @@
                                 </td>
                                 <td data-label="Dibuat Oleh" class="text-sm text-base-content/70">{{ $o->creator->name ?? '-' }}</td>
                                 <td data-label="Aksi" class="text-right">
-                                    @if($o->status === 'draft')
+                                    @if($o->status === 'draft' && Auth::user()->hasPermission('purchases.edit'))
                                         <a href="{{ route('purchase-orders.edit', $o->id) }}" class="btn btn-info btn-square" title="Edit">
                                             <i class="fa-solid fa-pen-to-square text-[10px]"></i>
                                         </a>

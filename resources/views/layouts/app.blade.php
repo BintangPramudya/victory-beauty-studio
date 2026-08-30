@@ -234,11 +234,13 @@
                                         </li>
                                         @endforeach
                                     </ul>
-                                    <div class="card-actions mt-3">
-                                        <a href="{{ route('purchase-orders.create', ['auto_fill' => 'low_stock']) }}" class="btn btn-error btn-sm btn-block text-error-content shadow-sm">
-                                            <i class="fa-solid fa-cart-plus"></i> Buat PO Restock
-                                        </a>
-                                    </div>
+                                    @if (Auth::user()->hasPermission('purchases.create'))
+                                        <div class="card-actions mt-3">
+                                            <a href="{{ route('purchase-orders.create', ['auto_fill' => 'low_stock']) }}" class="btn btn-error btn-sm btn-block text-error-content shadow-sm">
+                                                <i class="fa-solid fa-cart-plus"></i> Buat PO Restock
+                                            </a>
+                                        </div>
+                                    @endif
                                 @else
                                     <div class="flex flex-col items-center justify-center py-6 text-base-content/50">
                                         <i class="fa-regular fa-circle-check text-4xl mb-2 text-success"></i>

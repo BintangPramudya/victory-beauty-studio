@@ -11,9 +11,11 @@
                     <h3 class="card-title text-base-content">Master Terapis</h3>
                     <p class="text-sm text-base-content/60">Daftar terapis klinik. Pilih terapis aktif langsung dari POS saat transaksi.</p>
                 </div>
-                <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
-                    <i class="fa-solid fa-plus"></i> Tambah Terapis
-                </button>
+                @if (Auth::user()->hasPermission('therapists.create'))
+                    <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
+                        <i class="fa-solid fa-plus"></i> Tambah Terapis
+                    </button>
+                @endif
             </div>
         </div>
 
@@ -27,7 +29,9 @@
                                 <th>Telepon</th>
                                 <th>Alamat</th>
                                 <th>Status</th>
-                                <th class="text-right">Aksi</th>
+                                @if (Auth::user()->hasAnyPermission(['therapists.edit', 'therapists.delete']))
+                                    <th class="text-right">Aksi</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -54,21 +58,28 @@
                                             <span class="badge badge-error">Nonaktif</span>
                                         @endif
                                     </td>
-                                    <td data-label="Aksi" class="text-right space-x-1">="{{ json_encode($therapist) }}"
-                                            onclick="window.openTherapistEditModal(JSON.parse(this.getAttribute('data-therapist')))"
-                                            class="btn btn-info btn-sm btn-square" title="Edit">
-                                            <i class="fa-solid fa-pen-to-square"></i>
-                                        </button>
-                                        <button type="button" onclick="submitDeleteTherapist({{ $therapist->id }})"
-                                            class="btn btn-error btn-sm btn-square" title="Hapus">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
+                                    @if (Auth::user()->hasAnyPermission(['therapists.edit', 'therapists.delete']))
+                                        <td data-label="Aksi" class="text-right space-x-1">
+                                        @if (Auth::user()->hasPermission('therapists.edit'))
+                                            <button type="button" data-therapist="{{ json_encode($therapist) }}"
+                                                onclick="window.openTherapistEditModal(JSON.parse(this.getAttribute('data-therapist')))"
+                                                class="btn btn-info btn-sm btn-square" title="Edit">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
+                                        @endif
+                                        @if (Auth::user()->hasPermission('therapists.delete'))
+                                            <button type="button" onclick="submitDeleteTherapist({{ $therapist->id }})"
+                                                class="btn btn-error btn-sm btn-square" title="Hapus">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        @endif
                                         <form action="{{ route('therapists.destroy', $therapist->id) }}" method="POST"
                                             id="delete-form-{{ $therapist->id }}" class="hidden">
                                             @csrf
                                             @method('DELETE')
                                         </form>
-                                    </td>
+                                        </td>
+                                    @endif
                                 </tr>
                             @empty
                                 <tr>

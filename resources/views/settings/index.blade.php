@@ -241,11 +241,13 @@
         </div>
     </div>
 
-    <div class="flex justify-end mt-6">
-        <button type="submit" class="btn btn-primary">
-            <i class="fa-solid fa-save"></i> Simpan Pengaturan
-        </button>
-    </div>
+    @if (Auth::user()->hasPermission('settings.edit'))
+        <div class="flex justify-end mt-6">
+            <button type="submit" class="btn btn-primary">
+                <i class="fa-solid fa-save"></i> Simpan Pengaturan
+            </button>
+        </div>
+    @endif
 </form>
 
 <script>

@@ -11,9 +11,11 @@
                 <h3 class="card-title text-base-content">Daftar Pemasok</h3>
                 <p class="text-sm text-base-content/60 mt-1">Kelola data supplier dan pemasok barang.</p>
             </div>
-            <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
-                <i class="fa-solid fa-plus"></i> Tambah Supplier
-            </button>
+            @if (Auth::user()->hasPermission('suppliers.create'))
+                <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
+                    <i class="fa-solid fa-plus"></i> Tambah Supplier
+                </button>
+            @endif
         </div>
     </div>
 
@@ -29,7 +31,9 @@
                             <th>Email</th>
                             <th>Alamat</th>
                             <th>Status</th>
-                            <th class="text-right">Aksi</th>
+                            @if (Auth::user()->hasAnyPermission(['suppliers.edit', 'suppliers.delete']))
+                                <th class="text-right">Aksi</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -45,20 +49,26 @@
                                         {{ $s->status }}
                                     </div>
                                 </td>
-                                <td data-label="Aksi" class="text-right space-x-1">
-                                    <button type="button" @click="openEditModal({{ Js::from($s) }})"
-                                        class="btn btn-info btn-sm btn-square" title="Edit">
-                                        <i class="fa-solid fa-pen-to-square"></i>
-                                    </button>
-                                    <button type="button" @click="submitDelete({{ $s->id }})"
-                                        class="btn btn-error btn-sm btn-square" title="Hapus">
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
+                                @if (Auth::user()->hasAnyPermission(['suppliers.edit', 'suppliers.delete']))
+                                    <td data-label="Aksi" class="text-right space-x-1">
+                                    @if (Auth::user()->hasPermission('suppliers.edit'))
+                                        <button type="button" @click="openEditModal({{ Js::from($s) }})"
+                                            class="btn btn-info btn-sm btn-square" title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+                                    @endif
+                                    @if (Auth::user()->hasPermission('suppliers.delete'))
+                                        <button type="button" @click="submitDelete({{ $s->id }})"
+                                            class="btn btn-error btn-sm btn-square" title="Hapus">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    @endif
                                     <form action="{{ route('suppliers.destroy', $s->id) }}" method="POST"
                                         id="delete-form-{{ $s->id }}" class="hidden">
                                         @csrf @method('DELETE')
                                     </form>
-                                </td>
+                                    </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>

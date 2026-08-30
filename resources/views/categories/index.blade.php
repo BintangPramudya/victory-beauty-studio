@@ -51,9 +51,11 @@
                 <h3 class="card-title text-base-content">Kategori Barang</h3>
                 <p class="text-sm text-base-content/60">Kelompokkan produk Anda untuk mempermudah pencarian dan filter di kasir.</p>
             </div>
-            <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
-                <i class="fa-solid fa-plus"></i> Tambah Kategori
-            </button>
+            @if (Auth::user()->hasPermission('categories.create'))
+                <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
+                    <i class="fa-solid fa-plus"></i> Tambah Kategori
+                </button>
+            @endif
         </div>
     </div>
 
@@ -70,7 +72,9 @@
                             <th>Slug</th>
                             <th>Jumlah Produk</th>
                             <th>Komisi Terapis</th>
-                            <th class="text-right">Aksi</th>
+                            @if (Auth::user()->hasAnyPermission(['categories.edit', 'categories.delete']))
+                                <th class="text-right">Aksi</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -90,20 +94,26 @@
                                         {{ number_format($cat->commission_percent, 0, ',', '.') }}%
                                     </div>
                                 </td>
-                                <td data-label="Aksi" class="text-right space-x-1">
-                                    <button type="button" @click="openEditModal({{ $cat->id }}, '{{ addslashes($cat->name) }}', {{ $cat->commission_percent }})"
-                                        class="btn btn-info btn-sm btn-square" title="Edit">
-                                        <i class="fa-solid fa-pen-to-square"></i>
-                                    </button>
-                                    <button type="button" @click="submitDelete({{ $cat->id }})"
-                                        class="btn btn-error btn-sm btn-square" title="Hapus">
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
+                                @if (Auth::user()->hasAnyPermission(['categories.edit', 'categories.delete']))
+                                    <td data-label="Aksi" class="text-right space-x-1">
+                                    @if (Auth::user()->hasPermission('categories.edit'))
+                                        <button type="button" @click="openEditModal({{ $cat->id }}, '{{ addslashes($cat->name) }}', {{ $cat->commission_percent }})"
+                                            class="btn btn-info btn-sm btn-square" title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </button>
+                                    @endif
+                                    @if (Auth::user()->hasPermission('categories.delete'))
+                                        <button type="button" @click="submitDelete({{ $cat->id }})"
+                                            class="btn btn-error btn-sm btn-square" title="Hapus">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    @endif
                                     <form action="{{ route('categories.destroy', $cat->id) }}" method="POST" id="delete-form-{{ $cat->id }}" class="hidden">
                                         @csrf
                                         @method('DELETE')
                                     </form>
-                                </td>
+                                    </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>

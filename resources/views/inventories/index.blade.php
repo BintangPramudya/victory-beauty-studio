@@ -280,11 +280,13 @@
                 </div>
 
                 <!-- Submit Button -->
-                <div class="pt-2">
-                    <button type="submit" class="btn btn-primary w-full">
-                        <i class="fa-solid fa-floppy-disk"></i> Simpan Penyesuaian
-                    </button>
-                </div>
+                @if (Auth::user()->hasPermission('inventories.create'))
+                    <div class="pt-2">
+                        <button type="submit" class="btn btn-primary w-full">
+                            <i class="fa-solid fa-floppy-disk"></i> Simpan Penyesuaian
+                        </button>
+                    </div>
+                @endif
             </form>
         </div>
     </div>

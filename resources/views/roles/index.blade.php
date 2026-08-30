@@ -16,9 +16,11 @@
                     <a href="{{ route('permissions.index') }}" class="btn btn-outline btn-info shadow-sm">
                         <i class="fa-solid fa-key"></i> Lihat Permissions
                     </a>
-                    <a href="{{ route('roles.create') }}" class="btn btn-primary shadow-sm">
-                        <i class="fa-solid fa-plus"></i> Tambah Role
-                    </a>
+                    @if (Auth::user()->hasPermission('roles.manage'))
+                        <a href="{{ route('roles.create') }}" class="btn btn-primary shadow-sm">
+                            <i class="fa-solid fa-plus"></i> Tambah Role
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>
@@ -35,7 +37,9 @@
                                 <th>Deskripsi</th>
                                 <th>Jumlah Permissions</th>
                                 <th>Jumlah Pengguna</th>
-                                <th class="text-right">Aksi</th>
+                                @if (Auth::user()->hasPermission('roles.manage'))
+                                    <th class="text-right">Aksi</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -54,21 +58,25 @@
                                     <td data-label="Pengguna">
                                         <div class="badge badge-info badge-outline">{{ $role->users_count }}</div>
                                     </td>
-                                    <td data-label="Aksi" class="text-right space-x-1">
-                                        <a href="{{ route('roles.edit', $role->id) }}"
-                                            class="btn btn-info btn-sm btn-square" title="Edit">
-                                            <i class="fa-solid fa-pen-to-square"></i>
-                                        </a>
-                                        <button type="button" onclick="submitDeleteRole({{ $role->id }}, '{{ $role->name }}', {{ $role->users_count }})"
-                                            class="btn btn-error btn-sm btn-square" title="Hapus">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
+                                    @if (Auth::user()->hasPermission('roles.manage'))
+                                        <td data-label="Aksi" class="text-right space-x-1">
+                                        @if (Auth::user()->hasPermission('roles.manage'))
+                                            <a href="{{ route('roles.edit', $role->id) }}"
+                                                class="btn btn-info btn-sm btn-square" title="Edit">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </a>
+                                            <button type="button" onclick="submitDeleteRole({{ $role->id }}, '{{ $role->name }}', {{ $role->users_count }})"
+                                                class="btn btn-error btn-sm btn-square" title="Hapus">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        @endif
                                         <form action="{{ route('roles.destroy', $role->id) }}" method="POST"
                                             id="delete-role-form-{{ $role->id }}" class="hidden">
                                             @csrf
                                             @method('DELETE')
                                         </form>
-                                    </td>
+                                        </td>
+                                    @endif
                                 </tr>
                             @endforeach
                         </tbody>

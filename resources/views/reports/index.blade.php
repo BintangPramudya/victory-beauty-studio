@@ -182,18 +182,20 @@
             
             <!-- Export Options -->
             <div class="flex items-center gap-2 w-full sm:w-auto">
-                <a href="{{ route('reports.export.csv', ['start_date' => $startDate, 'end_date' => $endDate, 'payment_method' => $paymentMethod, 'category_id' => $categoryId, 'therapist_id' => $therapistId]) }}"
-                    class="btn btn-primary btn-sm flex-1 sm:flex-none">
-                    <i class="fa-solid fa-file-excel"></i> Ekspor Excel
-                </a>
-                <a href="{{ route('reports.export.pdf', ['start_date' => $startDate, 'end_date' => $endDate, 'payment_method' => $paymentMethod, 'category_id' => $categoryId, 'therapist_id' => $therapistId]) }}" target="_blank"
-                    class="btn btn-neutral btn-sm flex-1 sm:flex-none">
-                    <i class="fa-solid fa-print"></i> Cetak Laporan
-                </a>
-                <button type="button" @click="$dispatch('open-commission-modal')"
-                    class="btn btn-secondary btn-sm flex-1 sm:flex-none">
-                    <i class="fa-solid fa-hand-holding-dollar"></i> Cetak Komisi Terapis
-                </button>
+                @if (Auth::user()->hasPermission('reports.export'))
+                    <a href="{{ route('reports.export.csv', ['start_date' => $startDate, 'end_date' => $endDate, 'payment_method' => $paymentMethod, 'category_id' => $categoryId, 'therapist_id' => $therapistId]) }}"
+                        class="btn btn-primary btn-sm flex-1 sm:flex-none">
+                        <i class="fa-solid fa-file-excel"></i> Ekspor Excel
+                    </a>
+                    <a href="{{ route('reports.export.pdf', ['start_date' => $startDate, 'end_date' => $endDate, 'payment_method' => $paymentMethod, 'category_id' => $categoryId, 'therapist_id' => $therapistId]) }}" target="_blank"
+                        class="btn btn-neutral btn-sm flex-1 sm:flex-none">
+                        <i class="fa-solid fa-print"></i> Cetak Laporan
+                    </a>
+                    <button type="button" @click="$dispatch('open-commission-modal')"
+                        class="btn btn-secondary btn-sm flex-1 sm:flex-none">
+                        <i class="fa-solid fa-hand-holding-dollar"></i> Cetak Komisi Terapis
+                    </button>
+                @endif
             </div>
         </div>
 

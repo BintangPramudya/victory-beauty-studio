@@ -13,9 +13,11 @@
                     <p class="text-sm text-base-content/60 mt-1">Kelola data login staf, tentukan level hak akses sesuai
                         role yang tersedia.</p>
                 </div>
-                <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
-                    <i class="fa-solid fa-plus"></i> Tambah Staf
-                </button>
+                @if (Auth::user()->hasPermission('users.create'))
+                    <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
+                        <i class="fa-solid fa-plus"></i> Tambah Staf
+                    </button>
+                @endif
             </div>
         </div>
 
@@ -31,7 +33,9 @@
                                 <th>Alamat Email</th>
                                 <th>No. Telepon</th>
                                 <th>Hak Akses / Role</th>
-                                <th class="text-right">Aksi</th>
+                                @if (Auth::user()->hasAnyPermission(['users.edit', 'users.delete']))
+                                    <th class="text-right">Aksi</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -66,22 +70,28 @@
                                         </div>
                                     </td>
                                     <!-- Actions -->
-                                    <td data-label="Aksi" class="text-right space-x-1">
-                                        <button type="button" @click="openEditModal({{ Js::from($usr) }})"
-                                            class="btn btn-info btn-sm btn-square" title="Edit">
-                                            <i class="fa-solid fa-pen-to-square"></i>
-                                        </button>
-                                        <button type="button" @click="submitDelete({{ Js::from($usr) }})"
-                                            class="btn btn-error btn-sm btn-square"
-                                            {{ $usr->id === Auth::id() ? 'disabled' : '' }} title="Hapus">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
+                                    @if (Auth::user()->hasAnyPermission(['users.edit', 'users.delete']))
+                                        <td data-label="Aksi" class="text-right space-x-1">
+                                        @if (Auth::user()->hasPermission('users.edit'))
+                                            <button type="button" @click="openEditModal({{ Js::from($usr) }})"
+                                                class="btn btn-info btn-sm btn-square" title="Edit">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
+                                        @endif
+                                        @if (Auth::user()->hasPermission('users.delete'))
+                                            <button type="button" @click="submitDelete({{ Js::from($usr) }})"
+                                                class="btn btn-error btn-sm btn-square"
+                                                {{ $usr->id === Auth::id() ? 'disabled' : '' }} title="Hapus">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        @endif
                                         <form action="{{ route('users.destroy', $usr->id) }}" method="POST"
                                             id="delete-form-{{ $usr->id }}" class="hidden">
                                             @csrf
                                             @method('DELETE')
                                         </form>
-                                    </td>
+                                        </td>
+                                    @endif
                                 </tr>
                             @endforeach
                         </tbody>

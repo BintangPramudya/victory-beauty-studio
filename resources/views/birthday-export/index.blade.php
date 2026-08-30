@@ -40,11 +40,13 @@
                                 <option value="csv">CSV (.csv)</option>
                             </select>
                         </div>
-                        <div class="form-control">
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fa-solid fa-download"></i> Export
-                            </button>
-                        </div>
+                        @if (Auth::user()->hasPermission('reports.export'))
+                            <div class="form-control">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa-solid fa-download"></i> Export
+                                </button>
+                            </div>
+                        @endif
                     </div>
                 </form>
             </div>

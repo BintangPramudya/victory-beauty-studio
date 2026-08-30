@@ -12,9 +12,11 @@
                 <h3 class="card-title text-base-content">Daftar Paket Produk</h3>
                 <p class="text-sm text-base-content/60 mt-1">Kelola paket bundling produk dengan harga khusus untuk penjualan.</p>
             </div>
-            <a href="{{ route('packages.create') }}" class="btn btn-primary shadow-sm">
-                <i class="fa-solid fa-plus"></i> Tambah Paket
-            </a>
+            @if (Auth::user()->hasPermission('packages.create'))
+                <a href="{{ route('packages.create') }}" class="btn btn-primary shadow-sm">
+                    <i class="fa-solid fa-plus"></i> Tambah Paket
+                </a>
+            @endif
         </div>
     </div>
 
@@ -30,7 +32,9 @@
                             <th>Harga</th>
                             <th>Produk Default</th>
                             <th class="w-24">Status</th>
-                            <th class="text-right w-28">Aksi</th>
+                            @if (Auth::user()->hasAnyPermission(['packages.edit', 'packages.delete']))
+                                <th class="text-right w-28">Aksi</th>
+                            @endif
                         </tr>
                     </thead>
                     <tbody>
@@ -79,18 +83,24 @@
                                         </span>
                                     @endif
                                 </td>
-                                <td data-label="Aksi" class="text-right space-x-1">
-                                    <a href="{{ route('packages.edit', $package->id) }}" class="btn btn-info btn-sm btn-square" title="Edit">
-                                        <i class="fa-solid fa-pen-to-square"></i>
-                                    </a>
-                                    <button type="button" onclick="submitDelete({{ $package->id }}, '{{ addslashes($package->nama_paket) }}')" class="btn btn-error btn-sm btn-square" title="Hapus">
-                                        <i class="fa-solid fa-trash-can"></i>
-                                    </button>
+                                @if (Auth::user()->hasAnyPermission(['packages.edit', 'packages.delete']))
+                                    <td data-label="Aksi" class="text-right space-x-1">
+                                    @if (Auth::user()->hasPermission('packages.edit'))
+                                        <a href="{{ route('packages.edit', $package->id) }}" class="btn btn-info btn-sm btn-square" title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                    @endif
+                                    @if (Auth::user()->hasPermission('packages.delete'))
+                                        <button type="button" onclick="submitDelete({{ $package->id }}, '{{ addslashes($package->nama_paket) }}')" class="btn btn-error btn-sm btn-square" title="Hapus">
+                                            <i class="fa-solid fa-trash-can"></i>
+                                        </button>
+                                    @endif
                                     <form action="{{ route('packages.destroy', $package->id) }}" method="POST" id="delete-form-{{ $package->id }}" class="hidden">
                                         @csrf
                                         @method('DELETE')
                                     </form>
-                                </td>
+                                    </td>
+                                @endif
                             </tr>
                         @empty
                             <tr>
@@ -101,9 +111,11 @@
                                         </div>
                                         <p class="text-base font-bold mb-1">Belum Ada Paket</p>
                                         <p class="text-sm mb-4">Buat paket bundling produk untuk menarik lebih banyak penjualan.</p>
-                                        <a href="{{ route('packages.create') }}" class="btn btn-primary btn-sm gap-2">
-                                            <i class="fa-solid fa-plus"></i> Buat Paket Pertama
-                                        </a>
+                                        @if (Auth::user()->hasPermission('packages.create'))
+                                            <a href="{{ route('packages.create') }}" class="btn btn-primary btn-sm gap-2">
+                                                <i class="fa-solid fa-plus"></i> Buat Paket Pertama
+                                            </a>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

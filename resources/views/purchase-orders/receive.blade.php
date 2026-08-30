@@ -42,7 +42,7 @@
                     <h3 class="font-bold text-base-content">
                         <i class="fa-solid fa-truck-loading text-success"></i> Terima Barang
                     </h3>
-                    <p class="text-sm text-base-content/60 mt-1">Masukkan jumlah barang yang diterima. Stok akan otomatis bertambah.</p>
+                    <p class="text-sm text-base-content/60 mt-1">Masukkan jumlah barang yang diterima. Untuk role Stok, stok akan bertambah setelah disetujui Admin melalui Stok Log.</p>
                 </div>
 
                 <div class="overflow-x-auto">
@@ -53,6 +53,7 @@
                                 <th>SKU</th>
                                 <th class="text-right">Qty PO</th>
                                 <th class="text-right">Sudah Diterima</th>
+                                <th class="text-right">Menunggu Approval</th>
                                 <th class="text-right">Sisa</th>
                                 <th class="text-right">Diterima Sekarang</th>
                             </tr>
@@ -60,7 +61,8 @@
                         <tbody>
                             @foreach($order->items as $item)
                                 @php
-                                    $remaining = $item->quantity - $item->received_quantity;
+                                    $pendingQuantity = (int) ($pendingReceipts[$item->id] ?? 0);
+                                    $remaining = $item->quantity - $item->received_quantity - $pendingQuantity;
                                 @endphp
                                 <tr class="{{ $remaining <= 0 ? 'opacity-50' : '' }}">
                                     <td data-label="Produk" class="font-bold">{{ $item->product->name ?? '-' }}</td>
@@ -69,9 +71,14 @@
                                     <td data-label="Diterima" class="text-right">
                                         <span class="badge badge-success badge-outline font-bold">{{ $item->received_quantity }}</span>
                                     </td>
+                                    <td data-label="Menunggu Approval" class="text-right">
+                                        <span class="badge badge-{{ $pendingQuantity > 0 ? 'warning' : 'ghost' }} badge-outline font-bold">
+                                            {{ $pendingQuantity }}
+                                        </span>
+                                    </td>
                                     <td data-label="Sisa" class="text-right">
                                         <span class="badge badge-{{ $remaining > 0 ? 'warning' : 'ghost' }} badge-outline font-bold">
-                                            {{ $remaining > 0 ? $remaining : 0 }}
+                                            {{ max($remaining, 0) }}
                                         </span>
                                     </td>
                                     <td data-label="Diterima Sekarang" class="text-right">

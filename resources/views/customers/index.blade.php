@@ -12,9 +12,11 @@
                     <h3 class="card-title text-base-content">Daftar Pelanggan</h3>
                     <p class="text-sm text-base-content/60 mt-1">Kelola data pelanggan.</p>
                 </div>
-                <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
-                    <i class="fa-solid fa-plus"></i> Tambah Pelanggan
-                </button>
+                @if (Auth::user()->hasPermission('customers.create'))
+                    <button type="button" @click="openCreateModal()" class="btn btn-primary shadow-sm">
+                        <i class="fa-solid fa-plus"></i> Tambah Pelanggan
+                    </button>
+                @endif
             </div>
         </div>
 
@@ -30,7 +32,9 @@
                                 <th>No. HP</th>
                                 <th>Tanggal Lahir</th>
                                 <th>No. Registrasi</th>
-                                <th class="text-right">Aksi</th>
+                                @if (Auth::user()->hasAnyPermission(['customers.edit', 'customers.delete']))
+                                    <th class="text-right">Aksi</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody>
@@ -57,21 +61,27 @@
                                     <!-- No Registrasi -->
                                     <td data-label="No. Reg" class="font-mono text-sm">{{ $cust->no_registrasi ?? '-' }}</td>
                                     <!-- Actions -->
-                                    <td data-label="Aksi" class="text-right space-x-1">
-                                        <button type="button" @click="openEditModal({{ Js::from($cust) }})"
-                                            class="btn btn-info btn-sm btn-square" title="Edit">
-                                            <i class="fa-solid fa-pen-to-square"></i>
-                                        </button>
-                                        <button type="button" @click="submitDelete({{ $cust->id }})"
-                                            class="btn btn-error btn-sm btn-square" title="Hapus">
-                                            <i class="fa-solid fa-trash-can"></i>
-                                        </button>
+                                    @if (Auth::user()->hasAnyPermission(['customers.edit', 'customers.delete']))
+                                        <td data-label="Aksi" class="text-right space-x-1">
+                                        @if (Auth::user()->hasPermission('customers.edit'))
+                                            <button type="button" @click="openEditModal({{ Js::from($cust) }})"
+                                                class="btn btn-info btn-sm btn-square" title="Edit">
+                                                <i class="fa-solid fa-pen-to-square"></i>
+                                            </button>
+                                        @endif
+                                        @if (Auth::user()->hasPermission('customers.delete'))
+                                            <button type="button" @click="submitDelete({{ $cust->id }})"
+                                                class="btn btn-error btn-sm btn-square" title="Hapus">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        @endif
                                         <form action="{{ route('customers.destroy', $cust->id) }}" method="POST"
                                             id="delete-form-{{ $cust->id }}" class="hidden">
                                             @csrf
                                             @method('DELETE')
                                         </form>
-                                    </td>
+                                        </td>
+                                    @endif
                                 </tr>
                             @endforeach
                         </tbody>

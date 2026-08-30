@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Models\Inventory;
 use App\Models\Product;
+use App\Models\PurchaseOrder;
+use App\Models\PurchaseOrderItem;
 use Illuminate\Support\Facades\DB;
 
 class InventoryController extends Controller
@@ -17,7 +19,7 @@ class InventoryController extends Controller
         $startDate = $request->input('start_date');
         $endDate = $request->input('end_date');
 
-        $query = Inventory::with(['product', 'approver'])->orderBy('created_at', 'desc');
+        $query = Inventory::with(['product', 'approver', 'purchaseOrder'])->orderBy('created_at', 'desc');
 
         if ($startDate) {
             $query->whereDate('created_at', '>=', $startDate);
@@ -97,9 +99,34 @@ class InventoryController extends Controller
      */
     public function approve($id)
     {
+        abort_unless(auth()->user()->isAdmin(), 403);
+
         try {
             DB::transaction(function () use ($id) {
                 $log = Inventory::where('status', 'pending')->lockForUpdate()->findOrFail($id);
+
+                $purchaseOrder = null;
+                $purchaseOrderItem = null;
+                if ($log->purchase_order_id || $log->purchase_order_item_id) {
+                    if (!$log->purchase_order_id || !$log->purchase_order_item_id) {
+                        throw new \Exception('Referensi Purchase Order pada log stok tidak lengkap.');
+                    }
+
+                    $purchaseOrder = PurchaseOrder::lockForUpdate()->findOrFail($log->purchase_order_id);
+                    if ($purchaseOrder->status === 'cancelled') {
+                        throw new \Exception('Penerimaan tidak dapat disetujui karena Purchase Order sudah dibatalkan.');
+                    }
+
+                    $purchaseOrderItem = PurchaseOrderItem::where('id', $log->purchase_order_item_id)
+                        ->where('purchase_order_id', $purchaseOrder->id)
+                        ->lockForUpdate()
+                        ->firstOrFail();
+
+                    if ($purchaseOrderItem->received_quantity + $log->quantity > $purchaseOrderItem->quantity) {
+                        throw new \Exception("Gagal menyetujui. Jumlah penerimaan produk {$purchaseOrderItem->product->name} melebihi quantity PO.");
+                    }
+                }
+
                 $product = Product::lockForUpdate()->findOrFail($log->product_id);
 
                 if ($log->type === 'out' && $product->stock < $log->quantity) {
@@ -116,9 +143,15 @@ class InventoryController extends Controller
                     $product->stock -= $log->quantity;
                 }
                 $product->save();
+
+                if ($purchaseOrderItem) {
+                    $purchaseOrderItem->received_quantity += $log->quantity;
+                    $purchaseOrderItem->save();
+                    $this->syncPurchaseOrderStatus($purchaseOrder);
+                }
             });
 
-            return redirect()->route('inventories.index')->with('success', 'Penyesuaian stok telah disetujui.');
+            return redirect()->route('inventories.index')->with('success', 'Penyesuaian stok telah disetujui dan stok diperbarui.');
         } catch (\Exception $e) {
             return redirect()->route('inventories.index')->with('error', $e->getMessage());
         }
@@ -129,11 +162,27 @@ class InventoryController extends Controller
      */
     public function reject($id)
     {
+        abort_unless(auth()->user()->isAdmin(), 403);
+
         $log = Inventory::where('status', 'pending')->findOrFail($id);
         $log->status = 'rejected';
         $log->approved_by = auth()->id();
         $log->save();
 
         return redirect()->route('inventories.index')->with('success', 'Permintaan penyesuaian stok telah ditolak.');
+    }
+
+    private function syncPurchaseOrderStatus(PurchaseOrder $order): void
+    {
+        $items = PurchaseOrderItem::where('purchase_order_id', $order->id)
+            ->get(['quantity', 'received_quantity']);
+
+        $hasReceived = $items->contains(fn ($item) => $item->received_quantity > 0);
+        $allReceived = $items->isNotEmpty() && $items->every(
+            fn ($item) => $item->received_quantity >= $item->quantity
+        );
+
+        $order->status = $allReceived ? 'received' : ($hasReceived ? 'partial' : 'ordered');
+        $order->save();
     }
 }

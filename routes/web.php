@@ -73,7 +73,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/reports/sessions/{id}/detail', [ReportController::class, 'sessionDetail'])->name('reports.sessions.detail');
     });
 
-    Route::middleware('permission:reports.export,reports.view')->group(function () {
+    Route::middleware('permission:reports.export')->group(function () {
         Route::get('/reports/export/csv', [ReportController::class, 'exportCsv'])->name('reports.export.csv');
         Route::get('/reports/export/pdf', [ReportController::class, 'exportPdf'])->name('reports.export.pdf');
         Route::get('/reports/commission/print', [ReportController::class, 'exportCommission'])->name('reports.commission.print');
@@ -126,8 +126,8 @@ Route::middleware('auth')->group(function () {
     // Package CRUD
     Route::middleware('permission:packages.view')->group(function () {
         Route::get('/packages', [PackageController::class, 'index'])->name('packages.index');
-        Route::get('/packages/create', [PackageController::class, 'create'])->name('packages.create');
     });
+    Route::get('/packages/create', [PackageController::class, 'create'])->name('packages.create')->middleware('permission:packages.create');
     Route::post('/packages', [PackageController::class, 'store'])->name('packages.store')->middleware('permission:packages.create');
     Route::middleware('permission:packages.edit')->group(function () {
         Route::get('/packages/{id}/edit', [PackageController::class, 'edit'])->name('packages.edit');
@@ -154,10 +154,10 @@ Route::middleware('auth')->group(function () {
     // Supply Chain - Purchase Orders
     Route::middleware('permission:purchases.view')->group(function () {
         Route::get('/purchase-orders', [PurchaseOrderController::class, 'index'])->name('purchase-orders.index');
-        Route::get('/purchase-orders/create', [PurchaseOrderController::class, 'create'])->name('purchase-orders.create');
         Route::get('/purchase-orders/{id}', [PurchaseOrderController::class, 'show'])->name('purchase-orders.show');
         Route::get('/purchase-orders/{id}/pdf', [PurchaseOrderController::class, 'printPdf'])->name('purchase-orders.pdf');
     });
+    Route::get('/purchase-orders/create', [PurchaseOrderController::class, 'create'])->name('purchase-orders.create')->middleware('permission:purchases.create');
     Route::post('/purchase-orders', [PurchaseOrderController::class, 'store'])->name('purchase-orders.store')->middleware('permission:purchases.create');
     Route::middleware('permission:purchases.edit')->group(function () {
         Route::get('/purchase-orders/{id}/edit', [PurchaseOrderController::class, 'edit'])->name('purchase-orders.edit');
@@ -191,20 +191,21 @@ Route::middleware('auth')->group(function () {
     // RBAC - Role & Permission Management
     Route::middleware('permission:roles.view,roles.manage')->group(function () {
         Route::get('/roles', [RoleController::class, 'index'])->name('roles.index');
+        Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
+    });
+    Route::middleware('permission:roles.manage')->group(function () {
         Route::get('/roles/create', [RoleController::class, 'create'])->name('roles.create');
         Route::post('/roles', [RoleController::class, 'store'])->name('roles.store');
         Route::get('/roles/{id}/edit', [RoleController::class, 'edit'])->name('roles.edit');
         Route::put('/roles/{id}', [RoleController::class, 'update'])->name('roles.update');
         Route::delete('/roles/{id}', [RoleController::class, 'destroy'])->name('roles.destroy');
-
-        Route::get('/permissions', [PermissionController::class, 'index'])->name('permissions.index');
     });
 
     // Settings
     Route::middleware('permission:settings.view,settings.edit')->group(function () {
         Route::get('/settings', [SettingController::class, 'index'])->name('settings.index');
-        Route::put('/settings', [SettingController::class, 'update'])->name('settings.update');
         Route::get('/settings/printer', [SettingController::class, 'printer'])->name('settings.printer');
-        Route::put('/settings/printer', [SettingController::class, 'updatePrinter'])->name('settings.printer.update');
     });
+    Route::put('/settings', [SettingController::class, 'update'])->name('settings.update')->middleware('permission:settings.edit');
+    Route::put('/settings/printer', [SettingController::class, 'updatePrinter'])->name('settings.printer.update')->middleware('permission:settings.edit');
 });

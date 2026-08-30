@@ -14,6 +14,8 @@ class Inventory extends Model
 
     protected $fillable = [
         'product_id',
+        'purchase_order_id',
+        'purchase_order_item_id',
         'type', // 'in' or 'out'
         'quantity',
         'note',
@@ -29,5 +31,15 @@ class Inventory extends Model
     public function approver(): BelongsTo
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function purchaseOrder(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseOrder::class);
+    }
+
+    public function purchaseOrderItem(): BelongsTo
+    {
+        return $this->belongsTo(PurchaseOrderItem::class);
     }
 }
