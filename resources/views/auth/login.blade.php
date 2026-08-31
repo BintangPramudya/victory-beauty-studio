@@ -428,9 +428,6 @@
             } else if (role === 'cashier') {
                 this.email = 'kasir@klinik.com';
                 this.password = 'password';
-            } else if (role === 'manager') {
-                this.email = 'manager@klinik.com';
-                this.password = 'password';
             } else if (role === 'stok') {
                 this.email = 'stok@klinik.com';
                 this.password = 'password';
@@ -551,10 +548,6 @@
                         <button type="button" @click="setCreds('cashier')" class="demo-btn"
                             :class="filled === 'cashier' && 'active'">
                             <i class="fa-solid fa-cash-register"></i> Kasir
-                        </button>
-                        <button type="button" @click="setCreds('manager')" class="demo-btn"
-                            :class="filled === 'manager' && 'active'">
-                            <i class="fa-solid fa-user-tie"></i> Manajer
                         </button>
                         <button type="button" @click="setCreds('stok')" class="demo-btn"
                             :class="filled === 'stok' && 'active'">
