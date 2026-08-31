@@ -570,6 +570,22 @@
         </div>
 
     </main>
+
+    <script>
+        sessionStorage.removeItem('auth_page');
+        history.replaceState(null, '', location.href);
+        history.pushState(null, '', location.href);
+
+        window.addEventListener('popstate', function () {
+            window.location.href = "{{ route('login') }}";
+        });
+
+        window.addEventListener('pageshow', function (e) {
+            if (e.persisted) {
+                window.location.reload();
+            }
+        });
+    </script>
 </body>
 
 </html>

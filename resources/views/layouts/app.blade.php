@@ -668,6 +668,7 @@
         (function() {
             @if (Auth::check())
                 sessionStorage.setItem('auth_page', '1');
+                history.replaceState(null, '', location.href);
                 history.pushState(null, '', location.href);
 
                 window.addEventListener('popstate', function(e) {
@@ -679,10 +680,18 @@
                 });
             @else
                 sessionStorage.removeItem('auth_page');
+                history.replaceState(null, '', location.href);
+                history.pushState(null, '', location.href);
+
                 window.addEventListener('popstate', function(e) {
                     window.location.href = "{{ route('login') }}";
                 });
-                history.pushState(null, '', location.href);
+
+                window.addEventListener('pageshow', function(e) {
+                    if (e.persisted) {
+                        window.location.reload();
+                    }
+                });
             @endif
         })();
     </script>
